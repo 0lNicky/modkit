@@ -1,518 +1,923 @@
-const TRANSLATIONS = {
+// The Chinese copy lives in index.html. This holds the English and what a script writes.
+const EN = {
+  pageTitle: 'ModKit: open source Modbus client, server simulator and MCP tool',
+  'nav.skip': 'Skip the animation',
+  'nav.features': 'Features',
+  'nav.showcase': 'Screenshots',
+  'nav.mcp': 'AI and MCP',
+  'nav.cta': 'Download',
+  'hero.title': 'Actually understand<br />every register',
+  'hero.subtitle':
+    'ModKit is an open source Modbus desktop tool. Connect to a device, decode its values and simulate a server, all in one window.',
+  'hero.download': 'Download ModKit',
+  'hero.source': 'View the source',
+  'hero.meta': 'Windows, macOS, Linux. MIT licensed.',
+  'hero.cue': 'Scroll to follow one reply',
+  'frame.title': 'The device sent back 13 bytes',
+  'frame.text':
+    'The first 9 say which request this answers, who replied and how long it is. The value is only in the last 4.',
+  'decode.title': 'Wrong order, wrong value',
+  'decode.text': 'The same 4 bytes, four arrangements, four answers. Try them.',
+  'decode.aria': 'Byte order',
+  'land.title': 'In ModKit, it is just a row',
+  'land.text':
+    'Type, value, scale, hex, bits and comment at a glance. Every read group can have its own byte order.',
+  'fault.title': 'Break it on your desk first',
+  'fault.text':
+    'Devices in the field refuse, go silent and run slow. Add a fault rule to a simulated server and see how your software reacts before it ships.',
+  'fault.aria': 'How the server answers',
+  'fault.ok': 'Normal reply',
+  'fault.exception': 'Exception 2',
+  'fault.timeout': 'No response',
+  'fault.delay': 'Delay',
+  'fault.note':
+    'Illustration. A rule can be limited to a unit ID, addresses or a direction, fire on every Nth request, or expire after a number of seconds.',
+  'scan.title': 'One scan shows who is on the bus',
+  'scan.text':
+    'Some unit IDs return data, some refuse, and some are only the gateway answering. ModKit labels the four outcomes separately, so a gateway error never passes for a live device.',
+  'scan.ok': 'OK: returned data',
+  'scan.exception': 'EXCEPTION: the device refused',
+  'scan.gateway': 'GATEWAY: the gateway answered',
+  'scan.silent': 'NO REPLY: silence',
+  'scan.again': 'Scan again',
+  'split.title': 'No device? Test anyway',
+  'split.text':
+    'Split mode opens the client and the server as two windows talking over 127.0.0.1. Walk through the point table, writes and exceptions on your own computer first.',
+  'mcp.title': 'Paste a point table. Let the agent take it from there',
+  'mcp.text':
+    'ModKit has a built-in MCP server. An AI agent can read the spec, set up the client and a simulated server, then compare the two point by point.',
+  'mcp.guard':
+    'MCP is off by default and only you can switch it on. Writing to real devices has its own switch, also off by default.',
+  'agent.1': 'Create a simulated server',
+  'agent.2': 'Apply the table to the server',
+  'agent.3': 'Apply the same table to the client',
+  'agent.4': 'Connect to the simulated server',
+  'agent.7': 'Point the client at 127.0.0.1',
+  'agent.5': 'Read every point back',
+  'agent.6': 'Compare point by point',
+  'mcp.promptTitle': 'Let an AI agent install it',
+  'mcp.promptText': 'Paste this into Claude Code, Codex or any agent that can run shell commands.',
+  'mcp.copy': 'Copy prompt',
+  'gallery.title': 'Screenshots',
+  'gallery.text': 'These are all captured from ModKit. Click one to enlarge it.',
+  'gallery.bitmap': 'Bitmap: a light, color and comment for each of the 16 bits',
+  'gallery.log': 'Transaction log: raw hex frames, with CSV export',
+  'gallery.server': 'Server: fixed, random, ramp and clock values',
+  'gallery.scan': 'Unit ID scan: a result for each register type',
+  'gallery.mcp': 'MCP settings: enable, write guard and connection commands',
+  'spec.transport': 'Transports',
+  'spec.types': 'Data types',
+  'spec.typesValue': 'int / uint 16, 32, 64, float, double, UTF-8, UNIX, IEC 60870-5 time, bitmap',
+  'spec.servers': 'Simulated servers',
+  'spec.serversValue': 'Up to 10 on TCP, or one on RTU. Unit ID 0–255',
+  'spec.faults': 'Fault rules',
+  'spec.faultsValue': 'Up to 32 per server',
+  'spec.log': 'Transaction log',
+  'spec.logValue': 'Keeps the latest 1,000',
+  'spec.undo': 'Undo',
+  'spec.undoValue': '100 steps, and setups save as a JSON project file',
+  'dl.title': 'Now read your own device',
+  'docs.manual': 'User manual',
+  'docs.mcp': 'MCP docs',
+  'docs.changelog': 'Changelog',
+  'footer.forkPrefix': 'Fork of',
+  'lightbox.close': 'Close',
+  'alt.groups': 'The ModKit client, with Grid Frequency at address 4 reading 50.01',
+  'alt.splitClient': 'The client window in split mode, connected and showing values',
+  'alt.splitServer': 'The server window in split mode, serving simulated values'
+}
+
+const SCRIPTED = {
   'zh-Hant': {
-    pageTitle: 'ModKit — 開源 Modbus Client、Server 模擬與 AI MCP 工具',
-    'nav.features': '核心功能',
-    'nav.showcase': '介面預覽',
-    'nav.mcp': 'AI 與 MCP',
-    'nav.download': '下載安裝',
-    'nav.cta': '下載最新版',
-    'hero.title1': '真正看懂每一個暫存器的',
-    'hero.titleAccent': 'Modbus 工程工作站',
-    'hero.subtitle':
-      '跨平台開源 Modbus Client 與 Server 模擬工具。整合讀取群組、多資料型別解碼、多伺服器故障注入與內建 AI MCP 伺服器，從現場除錯到本機模擬對測一次完成。',
-    'hero.downloadBtn': '下載最新版本',
-    'hero.mcpBtn': '交由 AI 代理安裝 (MCP)',
-    'hero.githubBtn': '檢視原始碼',
-    'hero.license': 'MIT 開源授權',
-    'hero.fork': 'Fork 自 ploxc/modbux',
-    'telemetry.transport': '支援傳輸層',
-    'telemetry.byteOrder': '每群組位元組順序',
-    'telemetry.mcp': '內建 MCP 端點',
-    'telemetry.sim': '伺服器與故障規則',
-    'metrics.mcp': 'MCP 工具 / 資源 / 提示詞範本，讓 AI 直接操作 Client 與 Server',
-    'metrics.servers': '同時模擬多達 10 台 TCP 伺服器，每台完整支援 Unit ID 0–255',
-    'metrics.log': '筆即時通訊紀錄，完整保留原始 Hex 封包、延遲時間並匯出 CSV',
-    'metrics.undo': '復原與重做歷史，重啟自動保留設定並支援 JSON 專案檔',
-    'features.eyebrow': 'Core Architecture',
-    'features.title': '從底層封包到工程數值，專為工業現場打造',
-    'features.desc':
-      '從日常設備連線除錯、模擬測試到 AI 輔助建置，一個工作站涵蓋完整的 Modbus 開發與維運流程。',
-    'feat.groups.title': '讀取群組（Read Groups）與獨立位元組順序',
-    'feat.groups.desc':
-      '自行定義每一筆請求的暫存器類型、起始位址與長度，一次讀取或輪詢所有群組，並逐組顯示回應延遲、Modbus 例外碼或逾時狀態。支援 Big-Endian (ABCD)、Little-Endian (DCBA) 與字組／位元組交換（CDAB / BADC），同一閘道器下不同設備也能同時正確解碼，並提供 Group from mapping 與掃描結果一鍵轉群組。',
-    'feat.decode.title': '全資料型別解碼與 Bitmap 面板',
-    'feat.decode.desc':
-      '支援 int/uint 16/32/64、float、double、UTF-8、UNIX 與 IEC 870-5 DATETIME。Bitmap 可展開檢視 16 位元燈號、顏色、反相與行內註解，並支援縮放與線性內插。',
-    'feat.scan.title': '智慧掃描、封包驗證與診斷紀錄',
-    'feat.scan.desc':
-      '即時掃描 Unit ID 與暫存器位址，清楚區分資料回覆（OK）、一般例外（EXCEPTION）、閘道錯誤（GATEWAY，例外碼 10／11）與無回覆（NO REPLY）。內建嚴格封包驗證、TCP／序列埠斷線自動重連，以及 1,000 筆原始 Hex 通訊紀錄與 CSV 匯出。',
-    'feat.server.title': '多伺服器模擬器與故障注入引擎',
-    'feat.server.desc':
-      '同時執行最多 10 台 Modbus TCP 伺服器或 RTU 伺服器（實體序列埠／USB／socat），提供固定值、隨機值、斜坡（Ramp）與即時系統時間產生器。每台伺服器支援多達 32 條故障注入規則，可依 everyNth 與 forSeconds 模擬 Modbus 例外碼、無回應或延遲回應。',
-    'feat.split.title': 'Split Mode 並排本機對測',
-    'feat.split.desc':
-      '一鍵開啟雙視窗同時執行 Client 與 Server，直接透過 127.0.0.1 驗證點位表、寫入流程與例外處理，無須實體 PLC 即可完成本機雙向實測。',
-    'feat.mcp.title': '內建 MCP 伺服器與寫入保護',
-    'feat.mcp.desc':
-      '支援 Streamable HTTP（Bearer Token）與 stdio 橋接器，貼上設備點位表即可讓 AI 代理程式自動建立讀取群組、模擬伺服器與雙向驗證；寫入設備須由使用者手動開啟保護開關。',
-    'feat.persist.title': '狀態保存與專案檔管理',
-    'feat.persist.desc':
-      'Client 連線、讀取群組、點位對應表與 Server 暫存器設定會在重啟間自動保留，並支援完整專案檔（Save / Open project JSON）與 100 步 Undo / Redo。',
-    'showcase.eyebrow': 'Interactive Tour',
-    'showcase.title': '實機介面一覽',
-    'showcase.desc':
-      '切換下方分頁檢視 Client、Unit ID 掃描、Server、故障注入與並排模式的實際操作畫面，點擊圖片可放大檢視細節。',
-    'showcase.zoomHint': '點擊放大檢視',
-    'tab.groups': '讀取群組',
-    'tab.bitmap': 'Bitmap 明細',
-    'tab.scan': 'Unit ID 掃描',
-    'tab.log': '通訊紀錄',
-    'tab.server': 'Server 模擬器',
-    'tab.fault': '故障注入規則',
-    'tab.split': 'Split 並排模式',
-    'mcp.eyebrow': 'AI-Native Workflow',
-    'mcp.title': '內建 MCP 伺服器，讓 AI 代理接手繁瑣設定',
-    'mcp.desc':
-      '將下方提示詞直接貼給 Claude Code、Codex、Antigravity 或任何可執行終端機指令的 AI 代理程式，即可自動下載安裝 ModKit 並完成 MCP 連線設定。',
-    'mcp.promptLabel': 'AI 代理一鍵安裝提示詞',
-    'mcp.copy': '複製提示詞',
-    'mcp.copied': '已複製！',
-    'mcp.card1.title': '貼上點位表，自動產生設定與測試',
-    'mcp.card1.desc':
-      '內建 point_table_to_client、point_table_to_simulator 與 closed_loop_test 提示詞範本，貼上規格書即可自動建好讀取群組、模擬伺服器並互相驗證。',
-    'mcp.card2.title': '預設唯讀的安全寫入保護',
-    'mcp.card2.desc':
-      'MCP 伺服器預設關閉，僅能由使用者在介面啟用；寫入實體設備須額外開啟「Allow writes to devices」，保護現場設備安全。',
-    'dl.eyebrow': 'Cross-Platform Releases',
-    'dl.title': '立即下載 ModKit',
-    'dl.desc': '透過 GitHub Releases 提供各平台原生安裝檔，免費開源且無須帳號登入。',
-    'dl.mac.desc': '提供 Apple Silicon（M 系列）與 Intel Mac 的 .dmg 安裝映像檔。',
-    'dl.mac.btn': '下載 macOS (.dmg)',
-    'dl.win.desc': '提供標準 Windows x64 安裝程式（setup.exe），支援自動偵測 COM 序列埠。',
-    'dl.win.btn': '下載 Windows (.exe)',
-    'dl.linux.desc': '提供 Debian/Ubuntu .deb 與可攜式 .AppImage，支援實體與 socat 虛擬序列埠。',
-    'dl.linux.btn': '下載 Linux (.deb / .AppImage)',
-    'docs.title': '想深入了解進階功能與 MCP API？',
-    'docs.desc': '完整正體中文使用手冊、MCP 工具參考文件與版本更新紀錄皆收錄於 GitHub 專案中。',
-    'docs.manual': '使用手冊',
-    'docs.mcp': 'MCP 說明文件',
-    'docs.changelog': '更新紀錄',
-    'footer.forkPrefix': 'Fork 自'
+    fields: ['交易編號', '協定', '長度', '站號', '功能碼', '位元組數', '數值'],
+    sane: '50.01 Hz，正常的市電頻率。這台設備用的是 big-endian。',
+    insane: '市電頻率不可能是這個數字。換一種順序。',
+    copied: '已複製',
+    copyFailed: '無法複製，請手動選取',
+    waiting: '等待中'
   },
   en: {
-    pageTitle: 'ModKit — Open Source Modbus Client, Server Simulator & MCP Tool',
-    'nav.features': 'Features',
-    'nav.showcase': 'Interface',
-    'nav.mcp': 'AI & MCP',
-    'nav.download': 'Download',
-    'nav.cta': 'Download',
-    'hero.title1': 'Actually Understand Every Register with',
-    'hero.titleAccent': 'ModKit',
-    'hero.subtitle':
-      'An open-source Modbus Client & Server workbench for Windows, macOS, and Linux. Featuring Read Groups, full datatype decoding, multi-server fault injection, and a built-in MCP server for AI agents.',
-    'hero.downloadBtn': 'Download Latest Release',
-    'hero.mcpBtn': 'Let an AI Agent Install (MCP)',
-    'hero.githubBtn': 'View on GitHub',
-    'hero.license': 'MIT Licensed',
-    'hero.fork': 'Fork of ploxc/modbux',
-    'telemetry.transport': 'Transports',
-    'telemetry.byteOrder': 'Per-Group Byte Order',
-    'telemetry.mcp': 'Built-in MCP Endpoint',
-    'telemetry.sim': 'Simulation & Faults',
-    'metrics.mcp': 'MCP tools, resources, and prompts to drive Client & Server from AI agents',
-    'metrics.servers': 'Simultaneous TCP servers with full protocol Unit ID range 0–255',
-    'metrics.log': 'Transaction log entries with raw hex frames, latency, and CSV export',
-    'metrics.undo': 'Undo / Redo history with automatic state persistence & JSON project files',
-    'features.eyebrow': 'Core Architecture',
-    'features.title': 'From raw hex frames to decoded engineering values',
-    'features.desc':
-      'From daily field debugging and multi-server simulation to AI-assisted setup—everything you need in one Modbus workbench.',
-    'feat.groups.title': 'Read Groups & Per-Group Byte Order',
-    'feat.groups.desc':
-      'Define each request by register type, start address, and length. Poll all groups together while tracking per-group latency, Modbus exceptions, or timeouts. Mix Big-Endian (ABCD), Little-Endian (DCBA), and Word/Byte Swap (CDAB, BADC) behind one gateway, or generate groups straight from mappings and scans.',
-    'feat.decode.title': 'Full Datatype Decoding & Bitmap Panel',
-    'feat.decode.desc':
-      'Decode int/uint 16/32/64, float, double, UTF-8, UNIX and IEC 870-5 DATETIME. Expandable 16-bit Bitmap panel with per-bit LED colors, invert, inline comments, scaling, and linear interpolation.',
-    'feat.scan.title': 'Smart Scanning, Validation & Diagnostics',
-    'feat.scan.desc':
-      'Scan Unit IDs and register ranges while distinguishing data replies (OK), ordinary exceptions (EXCEPTION), gateway errors (GATEWAY 10/11), and silence (NO REPLY). Includes strict response validation, automatic reconnect on TCP/serial loss, and a 1,000-entry raw hex log with CSV export.',
-    'feat.server.title': 'Multi-Server Simulator & Fault Injection',
-    'feat.server.desc':
-      'Run up to 10 Modbus TCP servers or an RTU server (serial, USB, socat) with static, random, ramp, and live-time generators. Configure up to 32 fault rules per server for exceptions, no_response, or delay with everyNth and forSeconds triggers.',
-    'feat.split.title': 'Split Mode Closed-Loop Testing',
-    'feat.split.desc':
-      'Launch Client and Server side by side in separate windows and connect over 127.0.0.1 to validate point tables, writes, and fault handling without physical hardware.',
-    'feat.mcp.title': 'Built-in MCP Server with Write Guard',
-    'feat.mcp.desc':
-      'Streamable HTTP (Bearer token) plus stdio bridge. Paste a device point table so an AI agent configures read groups, spins up a simulator, and runs closed-loop checks—while device writes stay locked until you flip the switch.',
-    'feat.persist.title': 'State Persistence & Project Files',
-    'feat.persist.desc':
-      'Client connections, read groups, register mappings, and server setups persist across restarts. Save or share complete workspaces as JSON project files with 100-step Undo / Redo.',
-    'showcase.eyebrow': 'Interactive Tour',
-    'showcase.title': 'Inside ModKit',
-    'showcase.desc':
-      'Switch tabs below to inspect real screenshots of Client, Unit ID Scan, Server, Fault Injection, and Split Mode. Click any image to zoom.',
-    'showcase.zoomHint': 'Click to zoom',
-    'tab.groups': 'Read Groups',
-    'tab.bitmap': 'Bitmap Panel',
-    'tab.scan': 'Unit ID Scan',
-    'tab.log': 'Transaction Log',
-    'tab.server': 'Server Simulator',
-    'tab.fault': 'Fault Rules',
-    'tab.split': 'Split Mode',
-    'mcp.eyebrow': 'AI-Native Workflow',
-    'mcp.title': 'Built-in MCP Server for AI Agents',
-    'mcp.desc':
-      'Paste this prompt into Claude Code, Codex, Antigravity, or any shell-capable agent to download ModKit and wire up the MCP server automatically.',
-    'mcp.promptLabel': 'One-Paste AI Agent Setup Prompt',
-    'mcp.copy': 'Copy Prompt',
-    'mcp.copied': 'Copied!',
-    'mcp.card1.title': 'Point Table to Live Client & Simulator',
-    'mcp.card1.desc':
-      'Built-in point_table_to_client, point_table_to_simulator, and closed_loop_test prompts turn raw specs into configured read groups and automated verification.',
-    'mcp.card2.title': 'Read-Only by Default Safety Gate',
-    'mcp.card2.desc':
-      'MCP starts disabled and can only be toggled by a human in Settings. Writing to real devices requires explicitly enabling "Allow writes to devices".',
-    'dl.eyebrow': 'Cross-Platform Releases',
-    'dl.title': 'Download ModKit',
-    'dl.desc':
-      'Native installers published via GitHub Releases—free, open source, and offline-ready.',
-    'dl.mac.desc': 'Universal support via Apple Silicon (arm64) and Intel (x64) .dmg disk images.',
-    'dl.mac.btn': 'Download for macOS (.dmg)',
-    'dl.win.desc': 'Standard Windows x64 installer (setup.exe) with automatic COM port discovery.',
-    'dl.win.btn': 'Download for Windows (.exe)',
-    'dl.linux.desc':
-      'Debian/Ubuntu .deb and portable .AppImage for x64 and arm64 with socat support.',
-    'dl.linux.btn': 'Download for Linux (.deb / .AppImage)',
-    'docs.title': 'Explore the Full Manual & MCP Reference',
-    'docs.desc':
-      'Detailed user manual, MCP tool schemas, and release notes live right in the repository.',
-    'docs.manual': 'User Manual',
-    'docs.mcp': 'MCP Docs',
-    'docs.changelog': 'Changelog',
-    'footer.forkPrefix': 'Fork of'
+    fields: ['Transaction', 'Protocol', 'Length', 'Unit', 'Function', 'Count', 'Value'],
+    sane: '50.01 Hz, a normal grid frequency. This device is big-endian.',
+    insane: 'No power grid runs at this frequency. Try another order.',
+    copied: 'Copied',
+    copyFailed: 'Copy failed, select the text instead',
+    waiting: 'Waiting'
   }
 }
 
-const SHOWCASE_DATA = {
-  groups: {
-    image: './assets/client-read-groups.png',
-    badge: 'CLIENT · READ GROUPS',
-    'zh-Hant': {
-      title: '讀取群組與逐組狀態監控',
-      text: '將不同區段與資料類型的暫存器分組輪詢，每一組都能獨立設定 Big-Endian (ABCD)、Little-Endian (DCBA) 或字組／位元組交換（CDAB / BADC），並清楚回報回應延遲、Modbus 例外碼或逾時。',
-      bullets: [
-        '支援 Coils、Discrete Inputs、Input Registers 與 Holding Registers 獨立分頁',
-        '輪詢進行中可直接從群組寫入暫存器或線圈，並自動回讀受影響的群組',
-        '一鍵執行 Group from mapping，自動依點位對應表生成最佳化讀取群組'
-      ]
-    },
-    en: {
-      title: 'Read Groups & Per-Group Diagnostics',
-      text: 'Organize requests into independent read groups with per-group byte order (Big-Endian ABCD, Little-Endian DCBA, or Word/Byte Swap CDAB/BADC) and live status badges for latency, Modbus exceptions, or timeouts.',
-      bullets: [
-        'Dedicated tabs for Coils, Discrete Inputs, Input Registers, and Holding Registers',
-        'Write coils or holding registers directly during active polling with automatic read-back',
-        'Generate read groups in one click from mapped registers via Group from mapping'
-      ]
-    }
-  },
-  bitmap: {
-    image: './assets/client-bitmap.png',
-    badge: 'CLIENT · 16-BIT BITMAP',
-    'zh-Hant': {
-      title: '可展開 16-bit Bitmap 明細面板',
-      text: '告別手動將十六進位換算成二進位。展開任一暫存器的 16 個位元狀態，自訂燈號顏色、反相邏輯（Invert）與每個位元的工程註解。',
-      bullets: [
-        '逐位元直覺顯示開關狀態與自訂指示燈顏色',
-        '支援反相（Invert）顯示，對應低電位觸發或常閉接點',
-        '與 Advanced Mode 並用，同時檢視所有數值型別解碼結果'
-      ]
-    },
-    en: {
-      title: 'Expandable 16-Bit Bitmap Detail Panel',
-      text: 'Stop converting hex to binary by hand. Expand any register into 16 labeled bits with custom LED colors, invert flags, and inline engineering notes.',
-      bullets: [
-        'Per-bit status indicators with configurable color coding and toggles',
-        'Invert support for active-low alarms and normally-closed contacts',
-        'Pairs with Advanced Mode to inspect every numeric interpretation at once'
-      ]
-    }
-  },
-  scan: {
-    image: './assets/client-scan-unit-ids.png',
-    badge: 'CLIENT · UNIT ID SCAN',
-    'zh-Hant': {
-      title: 'Unit ID 掃描與四態結果篩選',
-      text: '快速掃描匯流排上的站號並依暫存器類型即時呈現結果，將資料回覆、一般例外、閘道錯誤與無回覆分開標示，避免將閘道逾時誤判為設備存在。',
-      bullets: [
-        '以 OK（綠）、EXCEPTION（橘）、GATEWAY（藍）與 NO REPLY（紅）四種標籤分類，支援單選篩選',
-        '清楚區分閘道例外 10／11 與一般設備例外，並於 Error 欄完整保留原始例外訊息',
-        '內建 RTU 遲到回覆防護與 2× Timeout 保護，避免前一站逾時回覆干擾下一站判讀'
-      ]
-    },
-    en: {
-      title: 'Unit ID Scanning with Four-State Filtering',
-      text: 'Probe bus Unit IDs across selected register types and clearly separate data replies, ordinary exceptions, gateway errors, and silence—so gateway timeouts are never mistaken for live devices.',
-      bullets: [
-        'Filterable OK, EXCEPTION, GATEWAY, and NO REPLY badges per register type',
-        'Separates gateway exceptions 10 and 11 from ordinary device exceptions with full error details',
-        'RTU late-reply protection prevents a slow timeout from corrupting the next Unit ID result'
-      ]
-    }
-  },
-  log: {
-    image: './assets/client-transaction-log.png',
-    badge: 'DIAGNOSTICS · HEX LOG',
-    'zh-Hant': {
-      title: '1,000 筆通訊紀錄與原始 Hex 封包',
-      text: '完整追蹤每一筆 Modbus 請求與回應，包含原始十六進位封包、回應延遲與例外碼，協助快速定位閘道器或設備通訊異常。',
-      bullets: [
-        '最多保留 1,000 筆即時通訊紀錄，支援快速篩選與檢視',
-        '同時呈現 Tx / Rx 原始十六進位位元組與毫秒級延遲',
-        '一鍵匯出 CSV 檔案，方便附於問題回報或驗收文件'
-      ]
-    },
-    en: {
-      title: '1,000-Entry Transaction Log & Raw Hex',
-      text: 'Trace every Modbus request and response with raw hexadecimal payloads, millisecond latency, and exception details for fast field debugging.',
-      bullets: [
-        'Retains up to 1,000 live transactions for rapid inspection',
-        'Displays raw Tx / Rx hex frames alongside round-trip latency',
-        'Export logs directly to CSV for bug reports and commissioning docs'
-      ]
-    }
-  },
-  server: {
-    image: './assets/server-overview.png',
-    badge: 'SERVER · MULTI-INSTANCE',
-    'zh-Hant': {
-      title: '多伺服器模擬與動態數值產生器',
-      text: '同時模擬最多 10 台不同連接埠的 Modbus TCP 伺服器或 RTU 伺服器，完整涵蓋 Unit ID 0–255 與所有資料型別。',
-      bullets: [
-        '支援固定值、隨機區間、斜坡（Ramp）與即時 UNIX／IEC 870-5 時間產生器',
-        '新版布林點位介面：逐列圓點切換開關、行內註解與快速刪除',
-        '啟動即自動監聽，支援完整專案檔儲存與載入'
-      ]
-    },
-    en: {
-      title: 'Multi-Server Simulation & Value Generators',
-      text: 'Simulate up to 10 Modbus TCP servers on separate ports or an RTU server across the full Unit ID 0–255 range with rich data generators.',
-      bullets: [
-        'Static, random, ramp, and live UNIX / IEC 870-5 clock generators',
-        'Redesigned boolean editor with per-address toggles and inline comments',
-        'Instant auto-start with full JSON project save and restore'
-      ]
-    }
-  },
-  fault: {
-    image: './assets/server-fault-rules.png',
-    badge: 'SERVER · FAULT INJECTION',
-    'zh-Hant': {
-      title: '彈性故障注入規則（Fault Rules）',
-      text: '每台伺服器最多可設定 32 條故障規則，精準重現現場最難釐清的間歇性異常、回應逾時與 Modbus 例外碼。',
-      bullets: [
-        '支援回傳指定 Modbus 例外碼、no_response（模擬斷線逾時）與 delay（回應延遲）',
-        '可搭配 everyNth（每 N 次觸發）與 forSeconds（持續秒數）條件',
-        '驗證 SCADA 或 Client 重試與連線存活偵測機制的最佳利器'
-      ]
-    },
-    en: {
-      title: 'Precision Fault Injection Rules',
-      text: 'Define up to 32 fault rules per server to reliably reproduce flaky field conditions, timeouts, and Modbus exception codes.',
-      bullets: [
-        'Inject custom Modbus exceptions, silent no_response timeouts, or latency delays',
-        'Combine with everyNth and forSeconds schedules for intermittent fault testing',
-        'Validate client retry logic, exception handling, and liveness indicators'
-      ]
-    }
-  },
-  split: {
-    image: './assets/split-view-client.png',
-    badge: 'WORKFLOW · SPLIT MODE',
-    'zh-Hant': {
-      title: 'Split Mode 雙視窗並排實測',
-      text: '無須額外啟動第二套工具。點擊主畫面並排按鈕即可同時開啟 Client 與 Server 視窗，在本機 127.0.0.1 即時互動。',
-      bullets: [
-        '主視窗自動切換為 Client，第二視窗即時啟動 Server 模擬器',
-        '適合開發通訊兩端程式、教學示範或上線前的點位表本機對測',
-        '搭配 Save project 一鍵打包 Client 與 Server 完整測試環境'
-      ]
-    },
-    en: {
-      title: 'Split Mode Dual-Window Loopback',
-      text: 'Launch Client and Server simultaneously in two windows and connect over 127.0.0.1 for instant hands-on testing without external tools.',
-      bullets: [
-        'Main window switches to Client while a second window opens Server',
-        'Ideal for learning Modbus, developing both ends, or pre-deployment checks',
-        'Save both Client and Server configurations together as one JSON project'
-      ]
-    }
-  }
+const $ = (selector, root = document) => root.querySelector(selector)
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
+const MOTION = document.documentElement.classList.contains('motion')
+const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x))
+const mix = (a, b, k) => a + (b - a) * k
+const smooth = (k) => k * k * (3 - 2 * k)
+/** How far t is through the stretch from a to b, eased */
+const through = (t, a, b) => smooth(clamp((t - a) / (b - a)))
+
+let lang = 'zh-Hant'
+const scripted = () => SCRIPTED[lang]
+
+// ─── Language ───────────────────────────────────────────────────────────────
+
+const languageListeners = []
+const I18N_TARGETS = [
+  ['data-i18n', (el) => el.innerHTML, (el, text) => (el.innerHTML = text)],
+  ['data-i18n-alt', (el) => el.alt, (el, text) => (el.alt = text)],
+  [
+    'data-i18n-aria',
+    (el) => el.getAttribute('aria-label'),
+    (el, text) => el.setAttribute('aria-label', text)
+  ]
+]
+const translatable = I18N_TARGETS.flatMap(([attribute, read, write]) =>
+  $$(`[${attribute}]`).map((el) => ({ el, key: el.getAttribute(attribute), zh: read(el), write }))
+)
+const zhTitle = document.title
+
+function applyLanguage(next) {
+  lang = next
+  document.documentElement.lang = next
+  document.title = next === 'en' ? EN.pageTitle : zhTitle
+  for (const { el, key, zh, write } of translatable) write(el, next === 'en' ? EN[key] : zh)
+  for (const button of $$('.lang-btn'))
+    button.setAttribute('aria-pressed', String(button.dataset.lang === next))
+  for (const listener of languageListeners) listener()
 }
 
-let currentLang = 'zh-Hant'
-let currentTab = 'groups'
-
-function detectInitialLang() {
-  const params = new URLSearchParams(window.location.search)
-  const qLang = params.get('lang')
-  if (qLang === 'en' || qLang === 'zh-Hant') return qLang
+function initialLanguage() {
+  const asked = new URLSearchParams(location.search).get('lang')
+  if (asked) return asked.startsWith('en') ? 'en' : 'zh-Hant'
   try {
     const saved = localStorage.getItem('modkit-site-lang')
-    if (saved === 'en' || saved === 'zh-Hant') return saved
+    if (saved in SCRIPTED) return saved
   } catch {
-    // ignore storage restrictions
+    // Storage can be blocked; the browser language decides.
   }
-  return 'zh-Hant'
+  return navigator.language.startsWith('zh') ? 'zh-Hant' : 'en'
 }
 
-function renderShowcase() {
-  const item = SHOWCASE_DATA[currentTab]
-  if (!item) return
-  const copy = item[currentLang] || item['zh-Hant']
+// ─── The frame: a valid FC03 reply holding 50.01 at address 4 ────────────────
 
-  const img = document.getElementById('showcase-img')
-  const zoomTrigger = document.getElementById('showcase-zoom-trigger')
-  const badge = document.getElementById('showcase-badge')
-  const heading = document.getElementById('showcase-heading')
-  const text = document.getElementById('showcase-text')
-  const bullets = document.getElementById('showcase-bullets')
+const FRAME = [0x00, 0x01, 0x00, 0x00, 0x00, 0x07, 0x00, 0x03, 0x04, 0x42, 0x48, 0x0a, 0x3d]
+const FIELD_SPANS = [
+  [0, 2],
+  [2, 2],
+  [4, 2],
+  [6, 1],
+  [7, 1],
+  [8, 1],
+  [9, 4]
+]
+const PAYLOAD_START = 9
+/** Which wire byte lands in each slot */
+const ORDERS = { ABCD: [0, 1, 2, 3], CDAB: [2, 3, 0, 1], BADC: [1, 0, 3, 2], DCBA: [3, 2, 1, 0] }
 
-  if (img) {
-    img.src = item.image
-    img.alt = copy.title
-  }
-  if (zoomTrigger) {
-    zoomTrigger.dataset.zoom = item.image
-  }
-  if (badge) badge.textContent = item.badge
-  if (heading) heading.textContent = copy.title
-  if (text) text.textContent = copy.text
-  if (bullets) {
-    bullets.innerHTML = ''
-    copy.bullets.forEach((line) => {
-      const li = document.createElement('li')
-      li.textContent = line
-      bullets.appendChild(li)
-    })
-  }
+const hex = (byte) => byte.toString(16).toUpperCase().padStart(2, '0')
+
+function decode(order) {
+  const view = new DataView(new ArrayBuffer(4))
+  ORDERS[order].forEach((from, slot) => view.setUint8(slot, FRAME[PAYLOAD_START + from]))
+  const value = view.getFloat32(0)
+  if (value < 1e-3) return value.toExponential(2)
+  return value > 1000 ? String(Math.round(value)) : String(Number(value.toPrecision(4)))
 }
 
-function applyLanguage(lang) {
-  currentLang = lang === 'en' ? 'en' : 'zh-Hant'
-  document.documentElement.lang = currentLang
-  const dict = TRANSLATIONS[currentLang]
-  document.title = dict.pageTitle
-
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n')
-    if (key && dict[key]) {
-      el.textContent = dict[key]
+const bytesEl = $('.bytes')
+const valueEl = $('.value')
+const verdictEl = $('.verdict')
+const byteEls = FRAME.map((byte, index) => {
+  const el = document.createElement('span')
+  el.className = 'byte'
+  el.append(hex(byte))
+  if (index < PAYLOAD_START) {
+    el.dataset.header = ''
+  } else {
+    el.dataset.register = String((index - PAYLOAD_START) >> 1)
+    const bits = document.createElement('span')
+    bits.className = 'bits'
+    for (let bit = 7; bit >= 0; bit--) {
+      const dot = document.createElement('i')
+      if ((byte >> bit) & 1) dot.className = 'on'
+      bits.append(dot)
     }
-  })
-
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.lang === currentLang)
-  })
-
-  try {
-    localStorage.setItem('modkit-site-lang', currentLang)
-  } catch {
-    // ignore storage restrictions
+    el.append(bits)
   }
-
-  renderShowcase()
-}
-
-function setupTabs() {
-  const tabs = document.querySelectorAll('.tab-btn')
-  tabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.tab
-      if (!target || !SHOWCASE_DATA[target]) return
-      currentTab = target
-      tabs.forEach((t) => {
-        const isActive = t.dataset.tab === target
-        t.classList.toggle('active', isActive)
-        t.setAttribute('aria-selected', String(isActive))
-      })
-      renderShowcase()
-    })
-  })
-}
-
-function setupCopyPrompt() {
-  const copyBtn = document.getElementById('copy-prompt-btn')
-  const codeEl = document.getElementById('mcp-prompt-code')
-  if (!copyBtn || !codeEl) return
-
-  let resetTimer = null
-  copyBtn.addEventListener('click', async () => {
-    const labelSpan = copyBtn.querySelector('span')
-    const text = codeEl.textContent || ''
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      const ta = document.createElement('textarea')
-      ta.value = text
-      ta.style.position = 'fixed'
-      ta.style.opacity = '0'
-      document.body.appendChild(ta)
-      ta.select()
-      document.execCommand('copy')
-      document.body.removeChild(ta)
-    }
-
-    copyBtn.classList.add('copied')
-    if (labelSpan) labelSpan.textContent = TRANSLATIONS[currentLang]['mcp.copied']
-    if (resetTimer) clearTimeout(resetTimer)
-    resetTimer = setTimeout(() => {
-      copyBtn.classList.remove('copied')
-      if (labelSpan) labelSpan.textContent = TRANSLATIONS[currentLang]['mcp.copy']
-    }, 2000)
-  })
-}
-
-function setupLightbox() {
-  const lightbox = document.getElementById('lightbox')
-  const lightboxImg = document.getElementById('lightbox-img')
-  const closeBtn = document.getElementById('lightbox-close')
-  if (!lightbox || !lightboxImg || !closeBtn) return
-
-  function close() {
-    lightbox.classList.remove('open')
-  }
-
-  document.querySelectorAll('[data-zoom]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const src = el.getAttribute('data-zoom')
-      if (!src) return
-      lightboxImg.src = src
-      lightbox.classList.add('open')
-    })
-  })
-
-  closeBtn.addEventListener('click', close)
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) close()
-  })
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && lightbox.classList.contains('open')) close()
-  })
-}
-
-function setupSubtleTelemetryPulse() {
-  const rttEl = document.getElementById('live-rtt')
-  if (!rttEl) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-  const samples = ['FC03 · 11 ms', 'FC03 · 9 ms', 'FC04 · 12 ms', 'FC01 · 8 ms', 'FC03 · 10 ms']
-  let idx = 0
-  setInterval(() => {
-    idx = (idx + 1) % samples.length
-    rttEl.textContent = samples[idx]
-  }, 2800)
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang))
-  })
-
-  setupTabs()
-  setupCopyPrompt()
-  setupLightbox()
-  setupSubtleTelemetryPulse()
-  applyLanguage(detectInitialLang())
+  bytesEl.append(el)
+  return el
 })
+const fieldEls = FIELD_SPANS.map(([start]) => {
+  const el = document.createElement('span')
+  el.className = 'field'
+  if (start === PAYLOAD_START) el.dataset.payload = ''
+  bytesEl.append(el)
+  return el
+})
+
+let order = 'CDAB'
+const slotOf = (wire) => ORDERS[order].indexOf(wire)
+
+const ROLL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
+let valueText = ''
+
+/** One reel per character: the old one rolls out, some hex goes by, the new one stops */
+function reel(from, to, index) {
+  const cell = document.createElement('span')
+  cell.className = 'reel-cell'
+  const strip = document.createElement('span')
+  strip.className = 'reel-strip'
+  const passing = Array.from({ length: 3 + index }, () =>
+    Math.floor(Math.random() * 16)
+      .toString(16)
+      .toUpperCase()
+  )
+  for (const character of [to, ...passing, from]) {
+    const face = document.createElement('span')
+    face.textContent = character
+    strip.append(face)
+  }
+  cell.append(strip)
+  const timing = { duration: 1200 + index * 110, easing: ROLL_EASE, fill: 'both' }
+  strip.animate(
+    [
+      { transform: `translateY(-${passing.length + 1}em)`, filter: 'blur(0)' },
+      { filter: 'blur(0.03em)', offset: 0.2 },
+      { transform: 'translateY(0)', filter: 'blur(0)' }
+    ],
+    timing
+  )
+  if (!from || !to)
+    cell.animate([{ width: from ? '1ch' : '0ch' }, { width: to ? '1ch' : '0ch' }], timing)
+  return cell
+}
+
+function showValue(next) {
+  const before = valueText
+  if (next === before) return
+  valueText = next
+  if (!MOTION || !before) {
+    valueEl.textContent = next
+    return
+  }
+  const spoken = document.createElement('span')
+  spoken.className = 'sr-only'
+  spoken.textContent = next
+  const reels = document.createElement('span')
+  reels.className = 'reels'
+  reels.setAttribute('aria-hidden', 'true')
+  for (let index = 0; index < Math.max(before.length, next.length); index++)
+    reels.append(reel(before[index] ?? '', next[index] ?? '', index))
+  valueEl.replaceChildren(spoken, reels)
+}
+
+let verdictRun = 0
+async function showVerdict(text, animated) {
+  const run = ++verdictRun
+  for (const animation of verdictEl.getAnimations()) animation.cancel()
+  if (!animated) {
+    verdictEl.textContent = text
+    return
+  }
+  const gone = { opacity: 0, filter: 'blur(6px)' }
+  const there = { opacity: 1, filter: 'blur(0)' }
+  verdictEl.animate([there, gone], { duration: 260, fill: 'forwards' })
+  await new Promise((resolve) => setTimeout(resolve, 800))
+  if (run !== verdictRun) return
+  for (const animation of verdictEl.getAnimations()) animation.cancel()
+  verdictEl.textContent = text
+  verdictEl.animate(
+    [
+      { ...gone, transform: 'translateY(10px)' },
+      { ...there, transform: 'none' }
+    ],
+    { duration: 600, easing: ROLL_EASE }
+  )
+}
+
+function setOrder(next) {
+  const changed = next !== order
+  order = next
+  showValue(decode(next))
+  valueEl.dataset.sane = String(next === 'ABCD')
+  showVerdict(next === 'ABCD' ? scripted().sane : scripted().insane, MOTION && changed)
+  for (const button of $$('[data-order]'))
+    button.setAttribute('aria-pressed', String(button.dataset.order === next))
+  for (let wire = 0; wire < 4; wire++)
+    byteEls[PAYLOAD_START + wire].style.order = String(slotOf(wire))
+  wakeStage()
+}
+for (const button of $$('[data-order]'))
+  button.addEventListener('click', () => setOrder(button.dataset.order))
+
+languageListeners.push(() => {
+  fieldEls.forEach((el, index) => (el.textContent = scripted().fields[index]))
+  setOrder(order)
+})
+
+// ─── The stage: everything is a function of how far the journey has scrolled ─
+
+/** When each scene starts, in beats */
+const BEAT = {
+  assemble: 0.25,
+  framed: 1.15,
+  split: 2.0,
+  decode: 2.7,
+  land: 5.0,
+  done: 6.7,
+  end: 7.3
+}
+/** Screen heights scrolled per beat. .journey is end * PACE + 1 screens tall. */
+const PACE = 1.4
+/** Beats per second at most going down, so a hard flick still plays the scenes in between */
+const TOP_SPEED = 0.9
+/** The Value cell of address 4 inside the screenshot, as fractions of it */
+const CELL = { x: 0.391, y: 0.4062, font: 0.0079 }
+const SHOT_RATIO = 1834 / 2960
+
+const journey = $('.journey')
+const stage = $('.stage')
+const shot = $('.shot')
+const noise = $('.noise')
+const decoder = $('.decoder')
+const copies = {
+  hero: $('.hero-copy'),
+  cue: $('.scroll-cue'),
+  frame: $('.beat-frame'),
+  decode: $('.beat-decode'),
+  land: $('.beat-land')
+}
+
+let width = 0
+let height = 0
+let time = -1
+let stageFrame = 0
+let lastTick = 0
+let stageVisible = true
+let landed = false
+let valueSize = { height: 0, font: 1 }
+let valueLength = 8
+/** Where the copy of each scene ends, which is where the rest of the scene can start */
+const textEnd = { frame: 0, decode: 0, land: 0 }
+const slots = [0, 1, 2, 3].map((wire) => slotOf(wire))
+/** Where each byte waits inside the noise, as fractions of the stage */
+const SCATTER = [
+  [0.62, 0.2],
+  [0.9, 0.34],
+  [0.71, 0.82],
+  [0.95, 0.68],
+  [0.56, 0.9],
+  [0.83, 0.12],
+  [0.66, 0.44],
+  [0.93, 0.88],
+  [0.78, 0.27],
+  [0.74, 0.58],
+  [0.87, 0.5],
+  [0.81, 0.73],
+  [0.64, 0.66]
+]
+
+function show(el, opacity) {
+  el.style.opacity = opacity
+  el.style.visibility = opacity < 0.01 ? 'hidden' : 'visible'
+}
+
+let staged = document.documentElement.classList.contains('staged')
+let checkedWidth = innerWidth
+
+/** Swaps the stage for the stacked page when it does not fit, and back */
+function chooseLayout() {
+  // On a phone the height also changes as the address bar hides, which is no reason to swap.
+  if (matchMedia('(pointer: coarse)').matches && innerWidth === checkedWidth) return
+  checkedWidth = innerWidth
+  if (window.stageFits() === staged) return
+  staged = !staged
+  document.documentElement.classList.toggle('staged', staged)
+  time = -1
+  if (staged) return
+  const drawn = [...Object.values(copies), decoder, verdictEl, valueEl, shot, ...fieldEls]
+  for (const el of drawn) el.removeAttribute('style')
+  byteEls.forEach((el, index) => {
+    el.removeAttribute('style')
+    if (index >= PAYLOAD_START) el.style.order = String(slotOf(index - PAYLOAD_START))
+  })
+}
+
+function measure() {
+  if (!staged) return
+  width = stage.clientWidth
+  height = stage.clientHeight
+  const font = parseFloat(getComputedStyle(valueEl).fontSize)
+  valueSize = { font, height: font }
+  for (const name of Object.keys(textEnd))
+    textEnd[name] = copies[name].offsetTop + copies[name].offsetHeight
+  const scale = Math.min(devicePixelRatio, 2)
+  noise.width = width * scale
+  noise.height = height * scale
+  buildNoise(scale)
+  wakeStage()
+}
+
+/** On a narrow screen the copy fills the middle, so the bytes wait above and below it. */
+function scatterPlace(index) {
+  const [x, y] = SCATTER[index]
+  if (width >= 760) return [x, y]
+  return [0.08 + ((x - 0.55) / 0.4) * 0.84, y < 0.55 ? 0.1 + y * 0.24 : 0.78 + (y - 0.55) * 0.3]
+}
+
+/** Byte positions once the frame has assembled. A narrow screen breaks it after the unit ID. */
+function framePlace(index) {
+  const narrow = width < 760
+  const pitch = narrow ? Math.min(52, (width - 32) / 7) : Math.min(96, (width - 64) / 13)
+  const row = narrow && index >= 7 ? 1 : 0
+  const count = narrow ? (row ? 6 : 7) : 13
+  const column = row ? index - 7 : index
+  return {
+    pitch,
+    x: width / 2 + (column - (count - 1) / 2) * pitch,
+    y: narrow
+      ? Math.max(height * 0.5 - 60, textEnd.frame + 44) + row * 120
+      : Math.max(height * 0.5, textEnd.frame + 50),
+    scale: pitch / 66
+  }
+}
+
+function drawStage(t) {
+  show(copies.hero, 1 - through(t, 0.1, 0.55))
+  copies.hero.style.transform = `translateY(${-90 * through(t, 0, 0.6)}px)`
+  show(copies.cue, 1 - through(t, 0, 0.2))
+  show(copies.frame, through(t, 0.95, 1.2) * (1 - through(t, 1.85, 2.1)))
+  show(copies.decode, through(t, 2.35, 2.65) * (1 - through(t, BEAT.land - 0.25, BEAT.land)))
+  const decoding = through(t, 2.55, 2.8) * (1 - through(t, BEAT.land - 0.5, BEAT.land - 0.25))
+  show(decoder, decoding)
+
+  // What lands is what the app shows. The last check runs once the buttons are gone.
+  const landing = t > BEAT.land - 0.7
+  const mustLand = (landing && !landed) || t > BEAT.land - 0.25
+  if (mustLand && order !== 'ABCD') setOrder('ABCD')
+  landed = landing
+
+  // Where the headline takes most of a small screen, the waiting bytes sit back behind it.
+  const waiting = width < 760 && copies.hero.offsetHeight > height * 0.62 ? 0.18 : 1
+  const bytesY = Math.max(height * 0.44, textEnd.decode + 36)
+  decoder.style.top = `${height * 0.58}px`
+  const valueHome = height * 0.76
+  verdictEl.style.top = `${height * 0.2 + valueSize.height * 0.62}px`
+
+  const dataPitch = Math.min(130, (width - 48) / 4.3, height * 0.15)
+  const gather = through(t, BEAT.split, BEAT.decode)
+  const dissolve = through(t, BEAT.land - 0.2, BEAT.land + 0.05)
+  byteEls.forEach((el, index) => {
+    const start = index * 0.018
+    const fly = through(t, BEAT.assemble + start, BEAT.framed - 0.25 + start)
+    const [scatterX, scatterY] = scatterPlace(index)
+    const framed = framePlace(index)
+    const drift = Math.sin(performance.now() / 1400 + index * 1.7) * 7 * (1 - fly)
+    let x = mix(scatterX * width, framed.x, fly)
+    let y = mix(scatterY * height + drift, framed.y, fly) - Math.sin(fly * Math.PI) * 70
+    let scale = mix(0.62, framed.scale, fly)
+    let opacity = mix(waiting, 1, fly)
+    if (index < PAYLOAD_START) {
+      const fall = through(t, BEAT.split + index * 0.03, BEAT.split + 0.35 + index * 0.03)
+      y += fall * height * 0.35
+      opacity *= 1 - fall
+      el.style.filter = fall > 0 && fall < 1 ? `blur(${fall * 8}px)` : ''
+    } else {
+      const slot = slots[index - PAYLOAD_START]
+      const travel = Math.abs(slot - Math.round(slot))
+      x = mix(x, width / 2 + (slot - 1.5) * dataPitch, gather)
+      y = mix(y, bytesY - travel * 60 * (index % 2 ? 1 : -1), gather)
+      scale = mix(scale, dataPitch / 74, gather)
+      y += dissolve * (valueHome - bytesY) * 0.6
+      opacity *= 1 - dissolve
+      el.style.setProperty('--bits', gather)
+    }
+    el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
+    el.style.opacity = opacity
+  })
+  const fieldOpacity = through(t, 1.0, 1.25) * (1 - through(t, 1.9, 2.1))
+  fieldEls.forEach((el, index) => {
+    const [start, length] = FIELD_SPANS[index]
+    const first = framePlace(start)
+    const inset = 5
+    el.style.fontSize = `${clamp(first.pitch * 0.235, 11, 13.6)}px`
+    el.style.width = `${first.pitch * length - inset * 2}px`
+    el.style.transform = `translate(${first.x - first.pitch / 2 + inset}px, ${first.y + 34}px)`
+    el.style.opacity = fieldOpacity
+  })
+
+  // The value flies into its cell, then the window it belongs to pulls back around it.
+  const narrow = width < 760
+  const shotWidth = Math.min(
+    width * (narrow ? 0.94 : 0.9),
+    (height * (height < 760 ? 0.57 : 0.62)) / SHOT_RATIO
+  )
+  const shotHeight = shotWidth * SHOT_RATIO
+  const endScale = narrow ? 1.9 : 1
+  const arrive = through(t, BEAT.land - 0.15, BEAT.land + 0.2)
+  const enter = through(t, BEAT.land + 0.12, BEAT.land + 0.5)
+  const pull = through(t, BEAT.land + 0.45, BEAT.done - 0.3)
+  const scale = mix(narrow ? 5 : 4.2, endScale, pull)
+  const restX = narrow ? width * 0.42 : width / 2 + (CELL.x - 0.5) * shotWidth
+  const restY = narrow
+    ? Math.max(height * 0.55, textEnd.land + 20 + CELL.y * shotHeight * endScale)
+    : height - 28 - shotHeight + CELL.y * shotHeight
+  const cellX = mix(width / 2, restX, pull)
+  const cellY = mix(height / 2, restY, pull)
+  shot.style.width = `${shotWidth}px`
+  shot.style.transform = `translate(${cellX - CELL.x * shotWidth * scale}px, ${
+    cellY - CELL.y * shotHeight * scale
+  }px) scale(${scale})`
+  show(shot, enter)
+  shot.style.setProperty('--mark', through(t, BEAT.land + 0.9, BEAT.land + 1.3))
+
+  const valueScale = mix(1, (CELL.font * shotWidth * scale) / valueSize.font, arrive)
+  const valueX = mix(width / 2, cellX, arrive)
+  const valueY = mix(valueHome, cellY, arrive)
+  const fit = Math.min(1, (width - 48) / (valueLength * valueSize.font * 0.6))
+  const drawn = valueScale * mix(fit, 1, arrive)
+  valueEl.style.transform = `translate(${valueX}px, ${valueY}px) scale(${drawn}) translate(-50%, -50%)`
+  show(valueEl, through(t, 2.6, 2.85) * (1 - through(t, BEAT.land + 0.7, BEAT.land + 1.1)))
+  show(copies.land, through(t, BEAT.land + 1.15, BEAT.land + 1.45))
+  drawNoise(1 - through(t, 0.35, 1.05))
+}
+
+function stageTick(now) {
+  stageFrame = 0
+  const elapsed = Math.min(0.05, (now - lastTick) / 1000)
+  lastTick = now
+  if (!stageVisible || !staged) return
+  const target = clamp(-journey.getBoundingClientRect().top / (height * PACE), 0, BEAT.end)
+  const step = (target - time) * (1 - Math.exp(-elapsed * 6))
+  time = time < 0 ? target : time + Math.min(step, TOP_SPEED * elapsed)
+  if (Math.abs(time - target) < 0.0008) time = target
+  let moving = time !== target
+  slots.forEach((slot, wire) => {
+    const goal = slotOf(wire)
+    const next = Math.abs(goal - slot) < 0.004 ? goal : mix(slot, goal, 1 - Math.exp(-elapsed * 4))
+    if (next !== goal) moving = true
+    slots[wire] = next
+  })
+  valueLength = mix(valueLength, valueText.length, 1 - Math.exp(-elapsed * 6))
+  drawStage(time)
+  if (moving || time < 1.1) wakeStage()
+}
+function wakeStage() {
+  if (staged && height && stageVisible && !stageFrame) stageFrame = requestAnimationFrame(stageTick)
+}
+
+// ─── Hex noise behind the hero ──────────────────────────────────────────────
+
+const GRID = { x: 46, y: 34 }
+let atlas = null
+let noiseCells = []
+let noiseScale = 1
+const pointer = { x: -999, y: -999 }
+
+function buildNoise(scale) {
+  noiseScale = scale
+  atlas = document.createElement('canvas')
+  atlas.width = GRID.x * 16 * scale
+  atlas.height = GRID.y * 16 * scale
+  const context = atlas.getContext('2d')
+  context.scale(scale, scale)
+  context.font = "500 17px 'JetBrains Mono', monospace"
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillStyle = '#8fd0b0'
+  for (let byte = 0; byte < 256; byte++)
+    context.fillText(hex(byte), ((byte % 16) + 0.5) * GRID.x, ((byte >> 4) + 0.5) * GRID.y)
+  const columns = Math.ceil(width / GRID.x)
+  const rows = Math.ceil(height / GRID.y)
+  noiseCells = Array.from({ length: columns * rows }, (_, index) => ({
+    column: index % columns,
+    row: Math.floor(index / columns),
+    byte: Math.floor(Math.random() * 256),
+    flash: 0
+  }))
+}
+
+function drawNoise(strength) {
+  const context = noise.getContext('2d')
+  context.setTransform(1, 0, 0, 1, 0, 0)
+  context.clearRect(0, 0, noise.width, noise.height)
+  if (strength <= 0.01) return
+  context.scale(noiseScale, noiseScale)
+  const now = performance.now() / 1000
+  for (let i = 0; i < noiseCells.length / 90; i++) {
+    const cell = noiseCells[Math.floor(Math.random() * noiseCells.length)]
+    cell.byte = Math.floor(Math.random() * 256)
+    cell.flash = 1
+  }
+  for (const cell of noiseCells) {
+    const x = cell.column * GRID.x
+    const y = cell.row * GRID.y
+    const across = x / width
+    const wave = Math.max(0, Math.sin(across * 7 + cell.row * 0.22 - now * 1.3)) ** 6
+    const near = Math.max(0, 1 - Math.hypot(x + 23 - pointer.x, y + 17 - pointer.y) / 170)
+    // The headline sits on the left, so the noise thins out there.
+    const room = width < 760 ? 0.28 : 0.22 + 0.78 * smooth(clamp((across - 0.35) / 0.35))
+    cell.flash *= 0.95
+    const alpha = (0.1 + wave * 0.3 + cell.flash * 0.35 + near * 0.6) * room * strength
+    if (alpha < 0.015) continue
+    context.globalAlpha = Math.min(alpha, 0.85)
+    context.drawImage(
+      atlas,
+      (cell.byte % 16) * GRID.x * noiseScale,
+      (cell.byte >> 4) * GRID.y * noiseScale,
+      GRID.x * noiseScale,
+      GRID.y * noiseScale,
+      x,
+      y + (1 - strength) * 60 * (cell.row % 2 ? 1 : -1),
+      GRID.x,
+      GRID.y
+    )
+  }
+  context.globalAlpha = 1
+}
+
+if (MOTION) {
+  addEventListener('scroll', wakeStage, { passive: true })
+  addEventListener('resize', () => {
+    chooseLayout()
+    if (stage.clientWidth !== width || stage.clientHeight !== height) measure()
+  })
+  stage.addEventListener('pointermove', (event) => {
+    pointer.x = event.clientX
+    pointer.y = event.clientY
+  })
+  stage.addEventListener('pointerleave', () => (pointer.x = pointer.y = -999))
+  new IntersectionObserver(([entry]) => {
+    stageVisible = entry.isIntersecting
+    if (!stageVisible) time = -1
+    wakeStage()
+  }).observe(journey)
+  measure()
+  document.fonts.ready.then(measure)
+}
+
+/** Calls back with whether the element is on screen, each time that changes */
+const onVisible = (el, callback, threshold = 0.25) =>
+  new IntersectionObserver(([entry]) => callback(entry.isIntersecting), { threshold }).observe(el)
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// ─── Fault lab ──────────────────────────────────────────────────────────────
+
+const lane = $('.lane')
+const wire = $('.wire')
+const pulse = $('.pulse')
+const laneLog = $('.lane-log')
+const FAULTS = {
+  ok: { rule: 'normal', reply: '42 48 0A 3D', result: 'OK', ms: 0 },
+  exception: { rule: 'exception 2', reply: '83 02', result: 'Exception 2', ms: 0 },
+  timeout: { rule: 'no_response', reply: null, result: 'Timeout', ms: 2200 },
+  delay: { rule: 'delay 250 ms', reply: '42 48 0A 3D', result: 'OK, +250 ms', ms: 1300 }
+}
+let fault = 'ok'
+/** The demo walks through the faults by itself until a visitor picks one */
+let faultChosen = false
+let laneVisible = false
+let laneRun = 0
+let request = 0
+
+function showFault() {
+  lane.dataset.fault = fault
+  $('.node-rule').textContent = FAULTS[fault].rule
+  for (const button of $$('[data-fault]', $('.lab-toggle')))
+    button.setAttribute('aria-pressed', String(button.dataset.fault === fault))
+}
+
+function logResult() {
+  const row = document.createElement('li')
+  const number = document.createElement('span')
+  number.textContent = `#${String(++request).padStart(3, '0')}`
+  const what = document.createElement('span')
+  what.textContent = 'FC03 4 x2'
+  const result = document.createElement('b')
+  result.className = `tone-${fault}`
+  result.textContent = FAULTS[fault].result
+  row.append(number, what, result)
+  laneLog.prepend(row)
+  while (laneLog.children.length > 4) laneLog.lastChild.remove()
+}
+
+function send(text, isReply) {
+  pulse.textContent = text
+  pulse.toggleAttribute('data-reply', isReply)
+  const distance = wire.clientWidth - pulse.offsetWidth
+  const places = isReply ? [distance, 0] : [0, distance]
+  return pulse
+    .animate(
+      places.map((x) => ({ transform: `translateX(${x}px)`, opacity: 1 })),
+      { duration: 1200, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' }
+    )
+    .finished.catch(() => undefined)
+}
+
+async function runLane() {
+  const run = ++laneRun
+  const current = () => run === laneRun
+  const state = $('.node-state')
+  while (current() && laneVisible) {
+    const { reply, result, ms } = FAULTS[fault]
+    state.textContent = scripted().waiting
+    await send('03 0004 0002', false)
+    if (!current()) return
+    await wait(120 + ms)
+    if (!current()) return
+    if (reply) await send(reply, true)
+    if (!current()) return
+    state.textContent = result
+    logResult()
+    await wait(1300)
+    if (!current()) return
+    if (!faultChosen && request % 2 === 0) {
+      const kinds = Object.keys(FAULTS)
+      fault = kinds[(kinds.indexOf(fault) + 1) % kinds.length] ?? 'ok'
+      showFault()
+    }
+  }
+}
+
+function startLane() {
+  showFault()
+  if (MOTION && laneVisible) return void runLane()
+  if (MOTION) return
+  $('.node-state').textContent = FAULTS[fault].result
+  logResult()
+}
+for (const button of $$('[data-fault]', $('.lab-toggle')))
+  button.addEventListener('click', () => {
+    fault = button.dataset.fault
+    faultChosen = true
+    for (const animation of pulse.getAnimations()) animation.cancel()
+    startLane()
+  })
+onVisible(lane, (visible) => {
+  laneVisible = visible
+  if (visible && MOTION) runLane()
+  else laneRun++
+})
+
+// ─── Unit ID scan ───────────────────────────────────────────────────────────
+
+const unitGrid = $('.unit-grid')
+const readout = $('.scan-readout')
+const KIND_LABEL = { ok: 'OK', exception: 'EXCEPTION', gateway: 'GATEWAY', silent: 'NO REPLY' }
+/** An invented bus: a few devices, a gateway answering for a block, silence elsewhere */
+const kindOf = (id) => {
+  if ((id >= 1 && id <= 12) || [20, 21, 22, 40, 41, 100, 101, 102, 103, 200, 247].includes(id))
+    return 'ok'
+  if ([13, 23, 42, 104, 201].includes(id)) return 'exception'
+  if (id >= 128 && id < 176) return 'gateway'
+  return 'silent'
+}
+const units = Array.from({ length: 256 }, (_, id) => {
+  const cell = document.createElement('i')
+  cell.addEventListener('pointerenter', () => {
+    if (cell.dataset.kind) readout.textContent = `Unit ID ${id}: ${KIND_LABEL[cell.dataset.kind]}`
+  })
+  unitGrid.append(cell)
+  return cell
+})
+let scanFrame = 0
+
+function finishScan() {
+  units.forEach((cell, id) => (cell.dataset.kind = kindOf(id)))
+  readout.textContent = 'Unit ID 0–255'
+}
+function scan() {
+  cancelAnimationFrame(scanFrame)
+  if (!MOTION) return finishScan()
+  for (const cell of units) {
+    delete cell.dataset.kind
+    cell.classList.remove('head')
+  }
+  const began = performance.now()
+  let next = 0
+  const tick = (now) => {
+    const until = Math.min(256, Math.floor((now - began) / 20))
+    for (; next < until; next++) {
+      units[next - 1]?.classList.remove('head')
+      units[next].classList.add('head')
+      units[next].dataset.kind = kindOf(next)
+    }
+    if (next > 0) readout.textContent = `Unit ID ${next - 1}: ${KIND_LABEL[kindOf(next - 1)]}`
+    if (next < 256) {
+      scanFrame = requestAnimationFrame(tick)
+      return
+    }
+    units[255].classList.remove('head')
+    readout.textContent = 'Unit ID 0–255'
+  }
+  scanFrame = requestAnimationFrame(tick)
+}
+$('#scan-again').addEventListener('click', scan)
+let scanned = false
+onVisible(unitGrid, (visible) => {
+  if (!visible || scanned) return
+  scanned = true
+  scan()
+})
+
+// ─── Split windows swing together as they come up the screen ────────────────
+
+const duo = $('.duo-stage')
+if (MOTION) {
+  const join = () => {
+    const box = duo.getBoundingClientRect()
+    if (box.bottom < 0 || box.top > innerHeight) return
+    const progress = clamp((innerHeight - box.top) / (innerHeight * 0.75))
+    duo.style.setProperty('--join', String(1 - (1 - progress) ** 3))
+  }
+  addEventListener('scroll', join, { passive: true })
+  addEventListener('resize', join)
+  join()
+}
+
+// ─── Agent steps ────────────────────────────────────────────────────────────
+
+const agentSteps = $('.agent-steps')
+let agentPlayed = false
+onVisible(
+  agentSteps,
+  async (visible) => {
+    if (!visible || agentPlayed || !MOTION) return
+    agentPlayed = true
+    const steps = $$('li', agentSteps)
+    agentSteps.classList.add('playing')
+    for (const step of steps) {
+      step.classList.add('active')
+      await wait(950)
+      step.classList.replace('active', 'done')
+    }
+  },
+  0.5
+)
+
+// ─── Copy, lightbox, platform ───────────────────────────────────────────────
+
+const copyButton = $('#copy-prompt-btn')
+let copyRun = 0
+copyButton.addEventListener('click', async () => {
+  const run = ++copyRun
+  try {
+    await navigator.clipboard.writeText($('#mcp-prompt-code').textContent)
+    copyButton.textContent = scripted().copied
+  } catch {
+    copyButton.textContent = scripted().copyFailed
+  }
+  await wait(2000)
+  if (run !== copyRun) return
+  const { zh } = translatable.find(({ el }) => el === copyButton)
+  copyButton.textContent = lang === 'en' ? EN['mcp.copy'] : zh
+})
+
+const lightbox = $('#lightbox')
+for (const trigger of $$('[data-zoom]'))
+  trigger.addEventListener('click', () => {
+    const image = $('#lightbox-img')
+    image.src = trigger.dataset.zoom
+    image.alt = $('img', trigger).alt
+    lightbox.showModal()
+  })
+lightbox.addEventListener('click', () => lightbox.close())
+
+const agentName = navigator.userAgent
+// An iPad introduces itself as a Mac, and no Mac has a touch screen.
+const isPhone =
+  /Android|iPhone|iPad/.test(agentName) || (/Mac/.test(agentName) && navigator.maxTouchPoints > 1)
+const os = [
+  ['mac', /Mac/],
+  ['windows', /Windows/],
+  ['linux', /Linux/]
+].find(([, pattern]) => pattern.test(agentName))
+if (os && !isPhone) $(`[data-os="${os[0]}"]`).classList.add('yours')
+
+/** The page carries a version of its own, which stays when GitHub does not answer */
+async function showLatestVersion() {
+  try {
+    const response = await fetch('https://api.github.com/repos/0lNicky/modkit/releases/latest')
+    if (!response.ok) return
+    const { tag_name: tag } = await response.json()
+    // Tags such as v2.3.0-icp.3 belong to the numbering before ModKit.
+    if (/^v\d+\.\d+\.\d+$/.test(tag)) $('.brand-version').textContent = tag
+  } catch {
+    // Offline or blocked.
+  }
+}
+showLatestVersion()
+
+for (const button of $$('.lang-btn'))
+  button.addEventListener('click', () => {
+    applyLanguage(button.dataset.lang)
+    try {
+      localStorage.setItem('modkit-site-lang', button.dataset.lang)
+    } catch {
+      // Storage can be blocked; the choice then lasts for this visit.
+    }
+  })
+languageListeners.push(measure)
+applyLanguage(initialLanguage())
+showFault()
+if (!MOTION) startLane()
+document.documentElement.dataset.ready = ''
