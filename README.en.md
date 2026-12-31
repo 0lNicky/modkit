@@ -68,7 +68,7 @@ and an `.AppImage`, x64 and arm64.
 
 **Client Mode:**
 
-- Decode every common data type: int16/32/64, uint16/32/64, float, double, bitmap, timestamps (`UNIX` and IEC 870-5 `DATETIME`) and UTF-8 strings; UTF-8 is read-only, the write dialog does not write it
+- Decode every common data type: int16/32/64, uint16/32/64, float, double, bitmap, timestamps (`UNIX` and IEC 60870-5 `DATETIME`) and UTF-8 strings; UTF-8 is read-only, the write dialog does not write it
 - Bitmap detail panel: expandable 16-bit view with per-bit toggles, color coding, invert, and inline comments
 - Advanced mode: see all numeric data type interpretations simultaneously
 - Read groups: define each request yourself (register type, start address, length), read and poll all of them, and see each one succeed, answer an exception or time out
@@ -89,7 +89,7 @@ and an `.AppImage`, x64 and arm64.
 - Modbus TCP and RTU server modes (serial port, USB converters, socat virtual pairs)
 - Simulate up to 10 Modbus TCP servers at once on different ports
 - The full Unit ID range the protocol allows, 0-255, on every server
-- The same data types as the client: numeric registers, bitmap, UTF-8 strings, Unix timestamps and IEC 870-5 datetime
+- The same data types as the client: numeric registers, bitmap, UTF-8 strings, Unix timestamps and IEC 60870-5 datetime
 - Static or random value generation with configurable intervals
 - Time-based generators for Unix/datetime that output the current system time
 - DateTimePicker with UTC toggle for setting exact timestamps

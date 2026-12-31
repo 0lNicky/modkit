@@ -55,7 +55,7 @@ export const ENCODING_NOTES = `# How ModKit encodes values
 | int64     | 4 | signed |
 | uint64    | 4 | unsigned |
 | double    | 4 | IEEE 754 double precision, shown rounded to 10 decimals |
-| datetime  | 4 | IEC 870-5 date and time, shown as yyyy/MM/dd HH:mm:ss (UTC) |
+| datetime  | 4 | IEC 60870-5 date and time, shown as yyyy/MM/dd HH:mm:ss (UTC) |
 | utf8      | ${DEFAULT_UTF8_LENGTH} by default | two characters per register, high byte first; a 0 byte reads as a space |
 
 A value of more than one register starts at its own address and takes the

@@ -66,7 +66,7 @@ ModKit 在單一應用程式中支援 Modbus TCP、RTU 與 RTU over TCP，可為
 
 **Client 模式：**
 
-- 解碼所有常見資料型別：int16/32/64、uint16/32/64、float、double、bitmap、時間戳記（`UNIX` 與 IEC 870-5 `DATETIME`）與 UTF-8 字串；UTF-8 僅供讀取，寫入對話框不支援寫入 UTF-8
+- 解碼所有常見資料型別：int16/32/64、uint16/32/64、float、double、bitmap、時間戳記（`UNIX` 與 IEC 60870-5 `DATETIME`）與 UTF-8 字串；UTF-8 僅供讀取，寫入對話框不支援寫入 UTF-8
 - Bitmap 明細面板：可展開檢視 16 個位元，支援逐位元切換、燈號顏色設定、反相（Invert）與行內註解
 - Advanced mode（進階模式）：同時顯示所有數值資料型別的解碼結果
 - 讀取群組：自行定義每一筆請求（暫存器類型、起始位址、長度），一次讀取或輪詢所有群組，並分別顯示每個群組成功、回傳例外碼或逾時
@@ -86,7 +86,7 @@ ModKit 在單一應用程式中支援 Modbus TCP、RTU 與 RTU over TCP，可為
 - 支援 Modbus TCP 與 RTU 伺服器模式（實體序列埠、USB 轉接器、socat 虛擬序列埠）
 - 同時模擬最多 10 台 Modbus TCP 伺服器（各自使用不同連接埠）
 - 每台伺服器皆支援協定允許的完整 Unit ID 範圍（0–255）
-- 支援與 Client 相同的資料型別：數值暫存器、bitmap、UTF-8 字串、Unix 時間戳記與 IEC 870-5 datetime
+- 支援與 Client 相同的資料型別：數值暫存器、bitmap、UTF-8 字串、Unix 時間戳記與 IEC 60870-5 datetime
 - 固定數值或可設定更新間隔的隨機數值產生器（Generator）
 - 輸出系統目前時間的 Unix / datetime 時間產生器
 - 附帶 UTC 切換開關的 DateTimePicker，可設定精確時間戳記
