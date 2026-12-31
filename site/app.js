@@ -82,7 +82,7 @@ const EN = {
   'docs.changelog': 'Changelog',
   'footer.forkPrefix': 'Fork of',
   'lightbox.close': 'Close',
-  'alt.groups': 'The ModKit client, with Grid Frequency at address 4 reading 50.01',
+  'alt.groups': 'The ModKit client, with Grid Frequency at address 4 reading 60.01',
   'alt.splitClient': 'The client window in split mode, connected and showing values',
   'alt.splitServer': 'The server window in split mode, serving simulated values'
 }
@@ -90,7 +90,7 @@ const EN = {
 const SCRIPTED = {
   'zh-Hant': {
     fields: ['交易編號', '協定', '長度', '站號', '功能碼', '位元組數', '數值'],
-    sane: '50.01 Hz，正常的市電頻率。這台設備用的是 big-endian。',
+    sane: '60.01 Hz，正常的市電頻率。這台設備用的是 big-endian。',
     insane: '市電頻率不可能是這個數字。換一種順序。',
     copied: '已複製',
     copyFailed: '無法複製，請手動選取',
@@ -98,7 +98,7 @@ const SCRIPTED = {
   },
   en: {
     fields: ['Transaction', 'Protocol', 'Length', 'Unit', 'Function', 'Count', 'Value'],
-    sane: '50.01 Hz, a normal grid frequency. This device is big-endian.',
+    sane: '60.01 Hz, a normal grid frequency. This device is big-endian.',
     insane: 'No power grid runs at this frequency. Try another order.',
     copied: 'Copied',
     copyFailed: 'Copy failed, select the text instead',
@@ -157,9 +157,9 @@ function initialLanguage() {
   return navigator.language.startsWith('zh') ? 'zh-Hant' : 'en'
 }
 
-// ─── The frame: a valid FC03 reply holding 50.01 at address 4 ────────────────
+// ─── The frame: a valid FC03 reply holding 60.01 at address 4 ────────────────
 
-const FRAME = [0x00, 0x01, 0x00, 0x00, 0x00, 0x07, 0x00, 0x03, 0x04, 0x42, 0x48, 0x0a, 0x3d]
+const FRAME = [0x00, 0x01, 0x00, 0x00, 0x00, 0x07, 0x00, 0x03, 0x04, 0x42, 0x70, 0x0a, 0x3d]
 const FIELD_SPANS = [
   [0, 2],
   [2, 2],
@@ -179,7 +179,7 @@ function decode(order) {
   const view = new DataView(new ArrayBuffer(4))
   ORDERS[order].forEach((from, slot) => view.setUint8(slot, FRAME[PAYLOAD_START + from]))
   const value = view.getFloat32(0)
-  if (value < 1e-3) return value.toExponential(2)
+  if (value < 1e-3 || value >= 1e6) return value.toExponential(2).replace('+', '')
   return value > 1000 ? String(Math.round(value)) : String(Number(value.toPrecision(4)))
 }
 
@@ -667,10 +667,10 @@ const wire = $('.wire')
 const pulse = $('.pulse')
 const laneLog = $('.lane-log')
 const FAULTS = {
-  ok: { rule: 'normal', reply: '42 48 0A 3D', result: 'OK', ms: 0 },
+  ok: { rule: 'normal', reply: '42 70 0A 3D', result: 'OK', ms: 0 },
   exception: { rule: 'exception 2', reply: '83 02', result: 'Exception 2', ms: 0 },
   timeout: { rule: 'no_response', reply: null, result: 'Timeout', ms: 2200 },
-  delay: { rule: 'delay 250 ms', reply: '42 48 0A 3D', result: 'OK, +250 ms', ms: 1300 }
+  delay: { rule: 'delay 250 ms', reply: '42 70 0A 3D', result: 'OK, +250 ms', ms: 1300 }
 }
 let fault = 'ok'
 /** The demo walks through the faults by itself until a visitor picks one */

@@ -574,7 +574,7 @@ test.describe.serial('Act III — Going Live', () => {
     await beat(mainPage, 3500)
 
     await expectCell(mainPage, 0, 'value', '387')
-    await expectCellContains(mainPage, 4, 'value', '50.01')
+    await expectCellContains(mainPage, 4, 'value', '60.01')
 
     await snap(mainPage, 'client-decoded-values')
   })
