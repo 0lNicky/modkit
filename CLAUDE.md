@@ -26,7 +26,7 @@ src/renderer/  the React UI
 
 # Branches and releases
 
-This is a fork (`origin`, `0lNicky/modbux`) of `ploxc/modbux` (`upstream`).
+This is a fork (`origin`, `0lNicky/modkit`) of `ploxc/modbux` (`upstream`).
 Nothing here is contributed upstream until the owner says so.
 
 - `main` is this fork's trunk, and it holds what has been released.
@@ -34,11 +34,11 @@ Nothing here is contributed upstream until the owner says so.
 - `develop` is where work lands. Branch from `develop`, open the PR into
   `develop`, and open it on `origin`. The owner merges `develop` into `main` for a
   release.
-- A release bumps `version` in `package.json` to `X.Y.Z-icp.N` on `main`, commits
-  it as `chore: release X.Y.Z-icp.N`, and pushes the tag `vX.Y.Z-icp.N`. The tag
-  triggers `.github/workflows/release.yml`. `N` restarts at 1 when upstream's
-  `X.Y.Z` changes.
-- Syncing upstream: `git fetch upstream`, then merge `upstream/main` into `main`.
+- A release is the commit `chore: release X.Y.Z` on `main` and the tag `vX.Y.Z`,
+  which triggers `.github/workflows/release.yml`. ModKit's versions start at
+  0.1.0 and do not follow upstream's. The steps are in CONTRIBUTING.md under
+  _Releasing_.
+- Syncing upstream: `git fetch --no-tags upstream`, then merge `upstream/main` into `main`.
   Do not press GitHub's "Sync fork" button: its "Discard commits" option drops
   every commit this fork has.
 

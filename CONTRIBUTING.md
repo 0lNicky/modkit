@@ -1,4 +1,4 @@
-# Contributing to Modbux
+# Contributing to ModKit
 
 Everything below is a rule rather than a suggestion. The ones under _The
 conventions this codebase has already settled_ are asserted by
@@ -8,7 +8,7 @@ waiting for a reviewer.
 ## This fork
 
 The rules below came from upstream (`ploxc/modbux`). This fork (`origin`,
-`0lNicky/modbux`) works as follows, and where it differs from the rest of
+`0lNicky/modkit`) works as follows, and where it differs from the rest of
 this file, this section wins.
 
 - **No upstream contributions by default.** The owner says when a change goes
@@ -16,7 +16,8 @@ this file, this section wins.
 - **`main` is the trunk, and it holds what has been released.** The owner
   merges `develop` into it for a release.
 - **`upstream/main` is the only copy of upstream.** No branch here mirrors it.
-  Sync with `git fetch upstream`, then merge `upstream/main` into `main`. Do not
+  Sync with `git fetch --no-tags upstream`, then merge `upstream/main` into
+  `main`. Upstream's `v1.x` and `v2.x` tags would take the names of ours. Do not
   press GitHub's "Sync fork" button: its "Discard commits" option drops every
   commit this fork has
   ([GitHub docs](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork)).
@@ -25,12 +26,28 @@ this file, this section wins.
   through a PR. CI runs on pull requests.
 - **An issue first is optional here.** It is required only for a change that
   will go upstream.
-- **A release bumps the version.** On `main`, set `version` in `package.json` to
-  `X.Y.Z-icp.N`, commit it as `chore: release X.Y.Z-icp.N`, and push the tag
-  `vX.Y.Z-icp.N`. The tag triggers the release workflow. `N` restarts at 1 when
-  upstream's `X.Y.Z` changes. A feature PR does not bump it.
+- **A release bumps the version.** The steps are under _Releasing_ below. A
+  feature PR does not bump it.
 - **A change meant for upstream** branches from `upstream/main` instead, after
-  `git fetch upstream`, and follows the rest of this file as written.
+  `git fetch --no-tags upstream`, and follows the rest of this file as written.
+
+### Releasing
+
+ModKit follows [Semantic Versioning](https://semver.org) from 0.1.0. Its version
+says nothing about upstream's.
+
+1. Merge `develop` into `main` through a PR.
+2. On `main`, set the version in `package.json`, `docs/manual/README.md` and
+   `site/index.html`, and rename `[Unreleased]` in `CHANGELOG.md` to
+   `[X.Y.Z] - YYYY-MM-DD`. Commit the four as `chore: release X.Y.Z`. They are
+   not changed on `develop` first, because a push there that touches `site/`
+   deploys the site.
+3. Push the tag `vX.Y.Z`. The release workflow builds the installers and drafts
+   the release.
+4. Check the draft, then publish it with
+   `gh release edit vX.Y.Z --draft=false --latest`. The update notice compares
+   the running version with the release GitHub marks as latest.
+5. Merge `main` back into `develop`.
 
 ## Ground rules
 
@@ -42,8 +59,8 @@ this file, this section wins.
 ## Getting started
 
 ```bash
-git clone https://github.com/ploxc/modbux.git
-cd modbux
+git clone https://github.com/0lNicky/modkit.git
+cd modkit
 yarn
 yarn dev
 ```
@@ -210,11 +227,11 @@ later is a name, a spec entry and a handler, and every other rule here stays
 green while it escapes that list. The signal the test reads is the handler's own
 body: a listener naming `client` or `state` reaches what one window owns.
 Everything else drives a server, which is addressed by uuid, or asks `app` or a
-Linux helper. Three reach the client and are deliberately not refused, and the
+Linux helper. Some reach the client and are deliberately not refused, and the
 test names them with the reason: `list_serial_ports` and `validate_serial_port`
 enumerate hardware and the RTU server's COM field asks for the first of the two
-from the server window, and `get_client_state` answers a value rather than
-`undefined`, so a refusal would have nothing to hand back.
+from the server window, and `get_client_state` and `get_read_group_state` answer
+a value rather than `undefined`, so a refusal would have nothing to hand back.
 
 **Every configured path alias is imported through.** `@renderer/*` and `@shared`
 are the two, in the tsconfigs and in `electron.vite.config.ts` alike. An alias
@@ -307,7 +324,7 @@ externalizes whatever sits in `dependencies` and `electron-builder` packs only
 those into `app.asar`, so a runtime dependency
 that drifts into `devDependencies` passes every normal test and breaks only once
 installed. Packaged runs use a throwaway user-data directory and never touch an
-installed Modbux's config.
+installed ModKit's config.
 
 `playwright.config.ts` ignores `99-hardware`, so neither `test:e2e` nor
 `test:e2e:packaged` picks those specs up. They need an Arduino running
@@ -356,9 +373,9 @@ generic driver claims the device. Every `test:all:*` ends with this round, and
 
 ## Reporting bugs
 
-Use the [bug report template](https://github.com/0lNicky/modbux/issues/new?template=bug_report.md). Include:
+Use the [bug report template](https://github.com/0lNicky/modkit/issues/new?template=bug_report.md). Include:
 
-- Modbux version
+- ModKit version
 - OS and version
 - Steps to reproduce (exact, not approximate)
 - Expected vs. actual behavior
@@ -366,7 +383,7 @@ Use the [bug report template](https://github.com/0lNicky/modbux/issues/new?templ
 
 ## Feature requests
 
-Use the [feature request template](https://github.com/0lNicky/modbux/issues/new?template=feature_request.md). Explain the problem you're solving, not just the solution you want.
+Use the [feature request template](https://github.com/0lNicky/modkit/issues/new?template=feature_request.md). Explain the problem you're solving, not just the solution you want.
 
 ## License
 

@@ -7,6 +7,7 @@ import {
   ConnectionConfig,
   defaultConnectionConfig,
   defaultRegisterConfig,
+  emptyReadGroups,
   emptyRegisterMapping,
   RegisterConfig,
   parseClientConfig,
@@ -29,8 +30,6 @@ const connection: ConnectionConfig = {
 
 /** Every register config field off its default. */
 const readSettings: RegisterConfig = {
-  address: 40,
-  length: 20,
   type: 'input_registers',
   pollRate: 3000,
   timeout: 2000,
@@ -42,10 +41,17 @@ const readSettings: RegisterConfig = {
 }
 
 const clientSource = (): Parameters<typeof serializeClientConfig>[0] => ({
-  modbuxVersion: '9.9.9',
+  modkitVersion: '9.9.9',
   name: 'boiler',
   connectionConfig: connection,
   registerConfig: readSettings,
+  readGroups: {
+    ...emptyReadGroups(),
+    coils: [{ id: 'valves', name: 'Valves', address: 8, length: 4, hidden: true }],
+    holding_registers: [
+      { id: 'setpoints', name: 'Setpoints', address: 0, length: 2, byteOrder: 'BADC' }
+    ]
+  },
   registerMapping: {
     ...emptyRegisterMapping(),
     holding_registers: {
@@ -87,16 +93,20 @@ describe('a client config file', () => {
     if (!parsed.ok) throw new Error(parsed.error)
     expect(parsed.migrated).toBe(false)
     expect(parsed.config.version).toBe(CURRENT_CLIENT_CONFIG_VERSION)
-    expect(parsed.config.modbuxVersion).toBe('9.9.9')
+    expect(parsed.config.modkitVersion).toBe('9.9.9')
     expect(parsed.config.name).toBe('boiler')
     expect(parsed.config.littleEndian).toBe(true)
     expect(parsed.config.byteSwap).toBe(true)
     expect(parsed.config.connectionConfig).toEqual(connection)
     expect(parsed.config.registerConfig).toEqual({
-      ...readSettings,
-      littleEndian: undefined,
-      byteSwap: undefined
+      type: 'input_registers',
+      pollRate: 3000,
+      timeout: 2000,
+      advancedMode: true,
+      show64BitValues: true,
+      addressBase: '1'
     })
+    expect(parsed.config.readGroups).toEqual(clientSource().readGroups)
     expect(parsed.config.registerMapping.holding_registers[0]).toEqual({
       dataType: 'int16',
       comment: 'setpoint'
@@ -124,7 +134,7 @@ describe('a client config file', () => {
   it('answers the reason for a server config', () => {
     const parsed = parseClientConfig(
       serializeServerConfig({
-        modbuxVersion: '9.9.9',
+        modkitVersion: '9.9.9',
         name: '',
         littleEndian: false,
         byteSwap: false,
@@ -144,7 +154,7 @@ describe('a server config file', () => {
   it('reads back what it was written from', () => {
     const parsed = parseServerConfig(
       serializeServerConfig({
-        modbuxVersion: '9.9.9',
+        modkitVersion: '9.9.9',
         name: 'meter',
         littleEndian: true,
         byteSwap: true,
@@ -166,7 +176,7 @@ describe('a server config file', () => {
   it('leaves out a unit that holds nothing', () => {
     const written = JSON.parse(
       serializeServerConfig({
-        modbuxVersion: '9.9.9',
+        modkitVersion: '9.9.9',
         name: 'meter',
         littleEndian: false,
         byteSwap: false,
@@ -198,7 +208,7 @@ const editedClientFile = (edit: (file: Record<string, unknown>) => void): string
 const editedServerFile = (edit: (file: Record<string, unknown>) => void): string => {
   const file = JSON.parse(
     serializeServerConfig({
-      modbuxVersion: '9.9.9',
+      modkitVersion: '9.9.9',
       name: 'meter',
       littleEndian: false,
       byteSwap: false,
@@ -229,7 +239,7 @@ describe('a client config file from v2', () => {
     if (!parsed.ok) throw new Error(parsed.error)
     expect(parsed.migrated).toBe(true)
     expect(parsed.fromVersion).toBe(2)
-    expect(parsed.config.version).toBe(3)
+    expect(parsed.config.version).toBe(CURRENT_CLIENT_CONFIG_VERSION)
     expect(parsed.config.littleEndian).toBe(true)
     expect(parsed.config.registerMapping.holding_registers[0]).toEqual({
       dataType: 'int16',
@@ -260,7 +270,7 @@ describe('a client config file and its byte swap', () => {
 
   it.each([
     ['this version', CURRENT_CLIENT_CONFIG_VERSION],
-    ['a newer Modbux, whose fields are repaired one by one', 9]
+    ['a newer ModKit, whose fields are repaired one by one', 9]
   ])('opens with it true from %s', (_from, version) => {
     const parsed = parseClientConfig(
       editedClientFile((file) => {
@@ -291,12 +301,12 @@ describe('a client config file and its byte swap', () => {
   })
 })
 
-describe('a client config file from a newer Modbux', () => {
+describe('a client config file from a newer ModKit', () => {
   it('keeps the connection settings it shares, and names the read settings it does not', () => {
     const parsed = parseClientConfig(
       editedClientFile((file) => {
         file.version = 9
-        file.registerConfig = { address: 'not an address' }
+        file.registerConfig = { type: 'a_type_from_3_0' }
       })
     )
 
@@ -348,7 +358,7 @@ describe('a server config file from v3', () => {
 })
 
 describe('a server config file and its byte swap', () => {
-  it('opens with it true from a newer Modbux, whose fields are repaired one by one', () => {
+  it('opens with it true from a newer ModKit, whose fields are repaired one by one', () => {
     const parsed = parseServerConfig(
       editedServerFile((file) => {
         file.version = 9

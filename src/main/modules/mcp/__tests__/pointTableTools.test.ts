@@ -7,6 +7,7 @@ import {
   createRegisters,
   defaultConnectionConfig,
   defaultRegisterConfig,
+  emptyReadGroups,
   ServerList,
   ServerValues
 } from '@shared'
@@ -168,7 +169,7 @@ describe('client_set_connection', () => {
       'refused-connected',
       'The client is connected, and these settings change the connection. Call client_disconnect first.'
     ],
-    ['refused', 'Modbux refused a setting, so the configuration before it is kept.']
+    ['refused', 'ModKit refused a setting, so the configuration before it is kept.']
   ] as const)('answers %s as an error', async (outcome, message) => {
     const context = fakeContext({
       client_set_connection: async () => ({
@@ -207,6 +208,10 @@ describe('client_apply_point_table', () => {
       client_apply_point_table: async (payload) => ({
         outcome: 'done',
         registerConfig: { ...defaultRegisterConfig, littleEndian: true },
+        readGroups: {
+          ...emptyReadGroups(),
+          coils: [{ id: 'a', name: 'a', address: 0, length: 1 }]
+        },
         unitId: (payload as { unitId?: number }).unitId ?? 0
       })
     })
@@ -230,7 +235,7 @@ describe('client_apply_point_table', () => {
     })
   })
 
-  it('sends the mapping, the window, the byte order and the unit id of the accepted points', async () => {
+  it('sends the mapping, the register type, the byte order and the unit id of the accepted points', async () => {
     const context = applied()
     const client = await connectInMemory(context)
 
@@ -250,12 +255,17 @@ describe('client_apply_point_table', () => {
           2: { comment: 'Energy', dataType: 'int32' }
         }
       },
-      window: { type: 'holding_registers', address: 0, length: 4 },
+      registerType: 'holding_registers',
       byteOrder: 'CDAB',
       unitId: 5
     })
     const answer = jsonOf(result)
-    expect(answer).toMatchObject({ applied: true, byteOrder: 'CDAB', unitId: 5 })
+    expect(answer).toMatchObject({
+      applied: true,
+      byteOrder: 'CDAB',
+      unitId: 5,
+      readGroups: { coils: [{ id: 'a' }] }
+    })
     expect((answer.report as { points: { reason?: string }[] }).points[2]?.reason).toBe(
       'Byte order BADC swaps bytes, which applies to 32 and 64 bit types, not int16'
     )
@@ -294,7 +304,7 @@ describe('client_apply_point_table', () => {
     })
 
     expect(result.isError).toBe(true)
-    expect(textOf(result)).toBe('Modbux refused a setting, so the configuration before it is kept.')
+    expect(textOf(result)).toBe('ModKit refused a setting, so the configuration before it is kept.')
   })
 })
 
@@ -319,6 +329,23 @@ describe('client_write', () => {
     expect(result.isError).toBe(true)
     expect(textOf(result)).toBe(WRITES_NOT_ALLOWED)
     expect(context.writeRaw).not.toHaveBeenCalled()
+  })
+
+  it('names the unit the write went to, where the unit id changed during it', async () => {
+    const context = writable()
+    const asked = context.appState.connectionConfig.unitId
+    context.writeRaw.mockImplementation(async () => {
+      context.appState.connectionConfig.unitId = asked + 1
+      return { written: true }
+    })
+    const client = await connectInMemory(context)
+
+    const result = await client.callTool({
+      name: 'client_write',
+      arguments: { address: 0, registerType: 'holding_registers', words: [1] }
+    })
+
+    expect(jsonOf(result)).toMatchObject({ unitId: asked })
   })
 
   it('is refused while the client is not connected', async () => {
@@ -352,12 +379,15 @@ describe('client_write', () => {
     })
 
     const words = createRegisters('float', 2305, byteOrderFlags('CDAB'))
-    expect(context.writeRaw).toHaveBeenCalledWith({
-      type: 'holding_registers',
-      address: 10,
-      words,
-      single: false
-    })
+    expect(context.writeRaw).toHaveBeenCalledWith(
+      {
+        type: 'holding_registers',
+        address: 10,
+        words,
+        single: false
+      },
+      expect.any(Function)
+    )
     expect(jsonOf(result)).toEqual({
       registerType: 'holding_registers',
       address: 10,
@@ -397,12 +427,15 @@ describe('client_write', () => {
       arguments: { address: 1, registerType: 'holding_registers', words: [0xffff], single: true }
     })
 
-    expect(context.writeRaw).toHaveBeenCalledWith({
-      type: 'holding_registers',
-      address: 1,
-      words: [0xffff],
-      single: true
-    })
+    expect(context.writeRaw).toHaveBeenCalledWith(
+      {
+        type: 'holding_registers',
+        address: 1,
+        words: [0xffff],
+        single: true
+      },
+      expect.any(Function)
+    )
   })
 
   it('writes coils, by a modicon address', async () => {
@@ -414,12 +447,15 @@ describe('client_write', () => {
       arguments: { address: '00003', notation: 'modicon', coils: [true, false] }
     })
 
-    expect(context.writeRaw).toHaveBeenCalledWith({
-      type: 'coils',
-      address: 2,
-      values: [true, false],
-      single: false
-    })
+    expect(context.writeRaw).toHaveBeenCalledWith(
+      {
+        type: 'coils',
+        address: 2,
+        values: [true, false],
+        single: false
+      },
+      expect.any(Function)
+    )
     expect(jsonOf(result)).toMatchObject({ registerType: 'coils', coils: [true, false] })
   })
 
@@ -460,7 +496,7 @@ describe('client_write', () => {
     ],
     [
       { address: 0, registerType: 'holding_registers', value: 1, dataType: 'utf8' },
-      "Modbux writes no utf8 value; write the string's words instead"
+      "ModKit writes no utf8 value; write the string's words instead"
     ],
     [
       {
@@ -498,11 +534,14 @@ describe('client_write', () => {
 
   it.each([
     ['busy', 'The client is busy with another request. Try again once it has finished.'],
-    ['refused', 'Modbux refused the write before it went out; the window says why.'],
+    ['refused', 'ModKit refused the write before it went out; the window says why.'],
     ['not_connected', 'The client is not connected. Call client_connect first.']
   ] as const)('answers a write that did not go out (%s) as an error', async (reason, message) => {
     const context = writable()
-    context.writeRaw.mockResolvedValueOnce({ written: false, reason })
+    context.writeRaw.mockImplementationOnce(async () => {
+      if (reason === 'not_connected') context.setClientState({ connectState: 'disconnected' })
+      return { written: false, reason }
+    })
     const client = await connectInMemory(context)
 
     const result = await client.callTool({
@@ -1193,7 +1232,7 @@ describe('server_set_values', () => {
     const answer = jsonOf(result) as { accepted: number; values: { reason?: string }[] }
     expect(answer.values.map((value) => value.reason)).toEqual([
       'A generator drives this register now',
-      'Modbux did not answer for this value'
+      'ModKit did not answer for this value'
     ])
     expect(answer.accepted).toBe(0)
   })

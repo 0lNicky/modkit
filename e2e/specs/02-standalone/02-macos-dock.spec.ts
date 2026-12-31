@@ -7,7 +7,12 @@ import {
 } from '@playwright/test'
 import net from 'net'
 import { launchElectron, launchOptions, ownProfileDir, evaluateMain } from '../../fixtures/launch'
-import { connectClient, navigateToClient, navigateToServer } from '../../fixtures/helpers'
+import {
+  addReadGroup,
+  connectClient,
+  navigateToClient,
+  navigateToServer
+} from '../../fixtures/helpers'
 
 /**
  * What the app does on macos once its last window is gone.
@@ -29,7 +34,7 @@ let requestsSeen = 0
 
 let master: net.Socket
 const masterEvents: string[] = []
-let modbuxServerPort: number
+let modkitServerPort: number
 
 /**
  * A Modbus TCP device that answers a register read and counts what it was
@@ -110,14 +115,14 @@ test.describe.serial('macOS dock — the app outlives its windows', () => {
     await new Promise<void>((resolve) => device.close(() => resolve()))
   })
 
-  test('a master outside modbux connects to the server', async () => {
+  test('a master outside modkit connects to the server', async () => {
     await navigateToServer(page)
-    modbuxServerPort = Number(
+    modkitServerPort = Number(
       await page.getByTestId('server-port-input').locator('input').inputValue()
     )
-    expect(modbuxServerPort).toBeGreaterThan(0)
+    expect(modkitServerPort).toBeGreaterThan(0)
 
-    master = net.connect(modbuxServerPort, '127.0.0.1')
+    master = net.connect(modkitServerPort, '127.0.0.1')
     await new Promise<void>((resolve, reject) => {
       master.once('connect', resolve)
       master.once('error', reject)
@@ -127,6 +132,7 @@ test.describe.serial('macOS dock — the app outlives its windows', () => {
 
   test('the client polls the device', async () => {
     await navigateToClient(page)
+    await addReadGroup(page, { address: 0, length: 10 })
     await connectClient(page, '127.0.0.1', String(devicePort), '1')
     await page.getByTestId('poll-btn').click()
     await expect.poll(() => requestsSeen, { timeout: 10000 }).toBeGreaterThan(1)
@@ -150,12 +156,12 @@ test.describe.serial('macOS dock — the app outlives its windows', () => {
   })
 
   /**
-   * Launching Modbux a second time is what reaches `second-instance`, and a
+   * Launching ModKit a second time is what reaches `second-instance`, and a
    * dock click does not: that fires `activate`, which builds a window of its
    * own. The second app loses the single instance lock and quits, which is why
    * playwright never gets to attach to it.
    */
-  test('launching modbux again brings the window back', async () => {
+  test('launching modkit again brings the window back', async () => {
     await electron
       .launch({ ...launchOptions(profile), timeout: 15000 })
       .then((second) => second.close())

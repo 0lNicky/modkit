@@ -9,7 +9,8 @@ import {
   readRegisters,
   selectRegisterType,
   selectUnitId,
-  expectCell
+  expectCell,
+  enableAdvancedMode
 } from '../../fixtures/helpers'
 import { resolve } from 'path'
 import { spawn, type ChildProcess } from 'child_process'
@@ -23,14 +24,14 @@ const SERVER_CONFIG = resolve(CONFIG_DIR, 'server-basic-unit1.json')
 
 // A serial-to-Ethernet gateway in transparent mode passes raw RTU frames (with
 // CRC) between a TCP socket and a serial line. A single socat instance emulates
-// exactly that: one side is a PTY the Modbux RTU server listens on, the other
-// is a TCP listener the Modbux "RTU over TCP" client connects to. socat relays
+// exactly that: one side is a PTY the ModKit RTU server listens on, the other
+// is a TCP listener the ModKit "RTU over TCP" client connects to. socat relays
 // the bytes verbatim, so the RTU framing matches end to end.
 //
-//   Modbux RTU server ──(pty /tmp/ttyVRTU)── socat ──(tcp 15020)── Modbux RTU-over-TCP client
+//   ModKit RTU server ──(pty /tmp/ttyVRTU)── socat ──(tcp 15020)── ModKit RTU-over-TCP client
 //
 // This is the only way to exercise the RTU-over-TCP transport for real: it
-// cannot be validated against Modbux's own ServerTCP, which speaks MBAP.
+// cannot be validated against ModKit's own ServerTCP, which speaks MBAP.
 const PTY = '/tmp/ttyVRTU'
 const TCP_PORT = '15020'
 
@@ -109,9 +110,9 @@ test.describe.serial('Client RTU over TCP — round-trip via socat gateway', () 
     await navigateToClient(mainPage)
 
     // Ensure a TCP baseline (state persists across specs in the same worker),
-    // then enable RTU over TCP + advanced mode from the ⚙ options menu. Both
-    // must be set while disconnected — the RTU-over-TCP toggle is disabled once
-    // connected. `.check()` is idempotent, so prior state can't flip it off.
+    // then enable RTU over TCP from the ⚙ options menu. It must be set while
+    // disconnected: the toggle is disabled once connected. `.check()` is
+    // idempotent, so prior state can't flip it off.
     await mainPage.getByTestId('protocol-tcp-btn').click()
     await expect(mainPage.getByTestId('tcp-host-input')).toBeVisible()
 
@@ -119,8 +120,8 @@ test.describe.serial('Client RTU over TCP — round-trip via socat gateway', () 
 
     await mainPage.getByTestId('menu-btn').click()
     await mainPage.getByTestId('rtu-over-tcp-checkbox').locator('input').check()
-    await mainPage.getByTestId('advanced-mode-checkbox').locator('input').check()
     await mainPage.keyboard.press('Escape')
+    await enableAdvancedMode(mainPage)
   })
 
   test('connect to the gateway over TCP', async ({ mainPage }) => {

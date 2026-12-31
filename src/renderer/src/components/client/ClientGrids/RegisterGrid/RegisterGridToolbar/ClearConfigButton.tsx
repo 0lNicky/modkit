@@ -19,8 +19,7 @@ import { useCallback, useState } from 'react'
  * An entry outlives what was in it: the grid writes `comment: ''` when a
  * comment is emptied and `groupEnd: false` when a group end is switched off,
  * and `setRegisterMapping` deletes the register only for a `dataType` of
- * `none`. `RegisterConfig` reads such an entry as nothing configured, so
- * counting keys would raise a dialog over three registers carrying nothing.
+ * `none`. Counting keys would raise a dialog over three registers carrying nothing.
  */
 const carriesSomething = (value: RegisterMapValue | undefined): boolean =>
   value !== undefined &&
@@ -56,7 +55,7 @@ interface ConfirmProps {
  *
  * The button sits beside Save and drops the data type, scaling factor, comment,
  * group end and bitmap of every mapped address, which is the work a config file
- * is made of. The two dialogs Modbux already has ask about a system setting;
+ * is made of. The two dialogs ModKit already has ask about a system setting;
  * this is the first that guards what the user made.
  */
 const ConfirmClear = meme(({ mapped, named, onCancel }: ConfirmProps): JSX.Element => {
@@ -77,7 +76,7 @@ const ConfirmClear = meme(({ mapped, named, onCancel }: ConfirmProps): JSX.Eleme
             </>
           )}
           {named && <>The configuration name goes too. </>}
-          Clearing drops all of it, and turns read configuration off.
+          Clearing drops all of it.
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>

@@ -36,8 +36,6 @@ export const defaultConnectionConfig: ConnectionConfig = {
   }
 }
 export const defaultRegisterConfig: RegisterConfig = {
-  address: 0,
-  length: 10,
   type: 'holding_registers',
   pollRate: 1000,
   timeout: 5000,
@@ -52,7 +50,7 @@ export const defaultRegisterConfig: RegisterConfig = {
  * A mapping with nothing configured, one empty record per register type.
  *
  * Built fresh at each call, because the store writes into it. Two callers: the
- * client store's Clear, and the repair a config from a newer Modbux goes
+ * client store's Clear, and the repair a config from a newer ModKit goes
  * through, which needs something to default the field to when it fails.
  */
 export const emptyRegisterMapping = (): RegisterMapping => ({

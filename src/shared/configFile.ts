@@ -4,6 +4,7 @@ import {
   RegisterMapConfig,
   RegisterMapping
 } from './types/client'
+import type { ReadGroups } from './types/readGroup'
 import { RegisterTypeSchema } from './types/register'
 import { ServerConfig, ServerRegistersPerUnit } from './types/server'
 import { checkHasConfig } from './utils'
@@ -49,10 +50,11 @@ export const parseServerConfig = (json: string): ConfigFileResult<ServerConfig> 
 
 /** What the client store holds that a client config file carries. */
 export interface ClientConfigSource {
-  modbuxVersion: string
+  modkitVersion: string
   name: string
   connectionConfig: ConnectionConfig
   registerConfig: RegisterConfig
+  readGroups: ReadGroups
   registerMapping: RegisterMapping
 }
 
@@ -76,22 +78,24 @@ export const buildClientConfig = (source: ClientConfigSource): RegisterMapConfig
     }
   }
 
-  const { littleEndian, byteSwap, ...readSettings } = source.registerConfig
+  const { type, pollRate, timeout, advancedMode, show64BitValues, addressBase } =
+    source.registerConfig
   return {
     version: CURRENT_CLIENT_CONFIG_VERSION,
-    modbuxVersion: source.modbuxVersion,
+    modkitVersion: source.modkitVersion,
     name: source.name,
-    littleEndian,
-    byteSwap,
+    littleEndian: source.registerConfig.littleEndian,
+    byteSwap: source.registerConfig.byteSwap,
     connectionConfig: source.connectionConfig,
-    registerConfig: readSettings,
+    registerConfig: { type, pollRate, timeout, advancedMode, show64BitValues, addressBase },
+    readGroups: source.readGroups,
     registerMapping
   }
 }
 
 /** What one server in the store holds that a server config file carries. */
 export interface ServerConfigSource {
-  modbuxVersion: string
+  modkitVersion: string
   name: string
   littleEndian: boolean
   byteSwap: boolean
@@ -116,7 +120,7 @@ export const buildServerConfig = (source: ServerConfigSource): ServerConfig => {
 
   return {
     version: CURRENT_SERVER_CONFIG_VERSION,
-    modbuxVersion: source.modbuxVersion,
+    modkitVersion: source.modkitVersion,
     name: source.name,
     littleEndian: source.littleEndian,
     byteSwap: source.byteSwap,

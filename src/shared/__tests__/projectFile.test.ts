@@ -11,6 +11,7 @@ import {
   CURRENT_SERVER_CONFIG_VERSION,
   defaultConnectionConfig,
   defaultRegisterConfig,
+  emptyReadGroups,
   emptyRegisterMapping,
   migrateClientConfig,
   migrateServerConfig,
@@ -47,7 +48,7 @@ const unit = (value: number): ServerRegisters => ({
 })
 
 const firstServer = (): ServerConfigSource => ({
-  modbuxVersion: '9.9.9',
+  modkitVersion: '9.9.9',
   name: 'first',
   littleEndian: false,
   byteSwap: false,
@@ -56,7 +57,7 @@ const firstServer = (): ServerConfigSource => ({
 })
 
 const secondServer = (): ServerConfigSource => ({
-  modbuxVersion: '9.9.9',
+  modkitVersion: '9.9.9',
   name: 'second',
   littleEndian: true,
   byteSwap: true,
@@ -65,12 +66,18 @@ const secondServer = (): ServerConfigSource => ({
 })
 
 const source = (): ProjectSource => ({
-  modbuxVersion: '9.9.9',
+  modkitVersion: '9.9.9',
   client: {
-    modbuxVersion: '9.9.9',
+    modkitVersion: '9.9.9',
     name: 'boiler',
     connectionConfig: { ...defaultConnectionConfig, unitId: 17 },
     registerConfig: { ...defaultRegisterConfig, littleEndian: true, byteSwap: true },
+    readGroups: {
+      ...emptyReadGroups(),
+      holding_registers: [
+        { id: 'setpoints', name: 'Setpoints', address: 0, length: 4, byteOrder: 'DCBA' }
+      ]
+    },
     registerMapping: {
       ...emptyRegisterMapping(),
       holding_registers: { 0: { dataType: 'int16', comment: 'setpoint' } }
@@ -103,6 +110,7 @@ describe('a project file', () => {
     expect(config.client.connectionConfig?.unitId).toBe(17)
     expect(config.client.littleEndian).toBe(true)
     expect(config.client.byteSwap).toBe(true)
+    expect(config.client.readGroups).toEqual(source().client.readGroups)
     expect(
       config.servers.map((server) => [
         server.name,
@@ -215,13 +223,13 @@ describe('a project file', () => {
     expect(parseProject(JSON.stringify(written)).ok).toBe(false)
   })
 
-  it('refuses a project from a newer Modbux by name', () => {
+  it('refuses a project from a newer ModKit by name', () => {
     const written = JSON.parse(serializeProject(source()))
     written.version = CURRENT_PROJECT_VERSION + 1
 
     expect(parseProject(JSON.stringify(written))).toEqual({
       ok: false,
-      error: expect.stringMatching(/newer version of Modbux/)
+      error: expect.stringMatching(/newer version of ModKit/)
     })
   })
 
@@ -253,7 +261,7 @@ describe('the wrong kind of file', () => {
   it('is named for any other JSON opened as a project', () => {
     expect(parseProject('{"a":1}')).toEqual({
       ok: false,
-      error: 'This file is not a Modbux project file.'
+      error: 'This file is not a ModKit project file.'
     })
   })
 

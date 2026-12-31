@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ModKit：開源 Modbus Client、Server 模擬與 AI MCP 工具</title>
+    <meta
+      name="description"
+      content="ModKit 是跨平台開源 Modbus TCP / RTU / RTU over TCP 桌面工具，支援讀取群組、完整資料型別解碼、多伺服器模擬、故障注入與內建 AI MCP 伺服器。"
+    />
+    <meta property="og:title" content="ModKit: open source Modbus client, server and MCP tool" />
+    <meta
+      property="og:description"
+      content="Modbus TCP, RTU and RTU over TCP with read groups, multi-server simulation, fault injection, and a built-in MCP server for AI agents."
+    />
+    <meta property="og:url" content="https://0lnicky.github.io/modkit/" />
+    <meta property="og:image" content="https://0lnicky.github.io/modkit/assets/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#181818" />
+    <link rel="icon" type="image/png" href="./assets/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      // .motion allows animation, .staged turns the opening into the scroll-driven stage.
+      // Both go again when app.js did not get to the end, and the page stays readable.
+      window.stageFits = () => innerWidth >= 350 && innerHeight >= 540
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion')
+        document.documentElement.classList.toggle('staged', window.stageFits())
+      }
+      addEventListener('load', () => {
+        const { classList, dataset } = document.documentElement
+        if (dataset.ready === undefined) classList.remove('motion', 'staged')
+      })
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#features" data-i18n="nav.skip">跳過動畫</a>
+
+    <header class="navbar">
+      <a href="#top" class="brand" aria-label="ModKit">
+        <svg class="brand-logo" viewBox="0 0 180 180" aria-hidden="true">
+          <rect
+            x="14"
+            y="14"
+            width="152"
+            height="152"
+            rx="34"
+            fill="none"
+            stroke="#5b9279"
+            stroke-width="14"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 46 132 V 48 L 80 94 L 102 64"
+            fill="none"
+            stroke="#5b9279"
+            stroke-width="18"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 102 48 V 132"
+            fill="none"
+            stroke="#5b9279"
+            stroke-width="18"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 140 52 L 106 90 L 142 132"
+            fill="none"
+            stroke="#cccccc"
+            stroke-width="18"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>ModKit</span>
+        <span class="brand-version">v0.1.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav.features">功能</a>
+        <a href="#mcp" data-i18n="nav.mcp">AI 與 MCP</a>
+        <a href="#showcase" data-i18n="nav.showcase">實機畫面</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="zh-Hant" aria-pressed="true">
+            繁中
+          </button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn-primary btn-sm" href="#download" data-i18n="nav.cta">下載</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="journey" id="journey">
+        <div class="stage">
+          <canvas class="noise" aria-hidden="true"></canvas>
+
+          <div class="hero-copy" data-beat>
+            <h1 data-i18n="hero.title">真正看懂<br />每一個暫存器</h1>
+            <p data-i18n="hero.subtitle">
+              ModKit 是開源的 Modbus 桌面工具。連上設備、解出數值、模擬伺服器，都在同一個視窗完成。
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#download" data-i18n="hero.download">下載 ModKit</a>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/0lNicky/modkit"
+                target="_blank"
+                rel="noreferrer"
+                data-i18n="hero.source"
+                >檢視原始碼</a
+              >
+            </div>
+            <p class="hero-meta" data-i18n="hero.meta">Windows、macOS、Linux。MIT 授權。</p>
+          </div>
+          <p class="scroll-cue" aria-hidden="true">
+            <span data-i18n="hero.cue">往下捲，跟著一筆回覆走</span>
+            <svg viewBox="0 0 16 24" width="16" height="24"><path d="M8 2v18M2 14l6 6 6-6" /></svg>
+          </p>
+
+          <div class="beat beat-frame" data-beat>
+            <h2 data-i18n="frame.title">設備回了 13 個位元組</h2>
+            <p data-i18n="frame.text">
+              前面 9 個說明這是哪一筆、誰回的、有多長。數值只在最後 4 個。
+            </p>
+          </div>
+
+          <div class="beat beat-decode" data-beat>
+            <h2 data-i18n="decode.title">順序錯了，數值就錯了</h2>
+            <p data-i18n="decode.text">同樣 4 個位元組，四種排法，四個答案。換換看。</p>
+          </div>
+
+          <div class="bytes" aria-hidden="true"></div>
+
+          <div class="decoder" data-beat>
+            <div
+              class="order-toggle"
+              role="group"
+              data-i18n-aria="decode.aria"
+              aria-label="位元組順序"
+            >
+              <button type="button" data-order="ABCD">Big-endian<small>ABCD</small></button>
+              <button type="button" data-order="CDAB">Word swap<small>CDAB</small></button>
+              <button type="button" data-order="BADC">Byte swap<small>BADC</small></button>
+              <button type="button" data-order="DCBA">Little-endian<small>DCBA</small></button>
+            </div>
+            <p class="verdict" aria-live="polite"></p>
+          </div>
+          <output class="value">60.01</output>
+
+          <div class="shot" data-beat>
+            <img
+              src="./assets/client-read-groups.webp"
+              width="2960"
+              height="1834"
+              data-i18n-alt="alt.groups"
+              alt="ModKit 的 Client 畫面，位址 4 的 Grid Frequency 顯示 60.01"
+            />
+            <span class="row-mark" aria-hidden="true"></span>
+          </div>
+          <div class="beat beat-land" data-beat>
+            <h2 data-i18n="land.title">在 ModKit 裡，它就是一列</h2>
+            <p data-i18n="land.text">
+              型別、數值、縮放、HEX、位元和註解，一眼看完。每個讀取群組可以有自己的位元組順序。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section fault" id="features">
+        <div class="wrap split-head">
+          <h2 data-i18n="fault.title">先在桌上把它弄壞</h2>
+          <p data-i18n="fault.text">
+            現場的設備會拒絕、會沉默、會慢。替模擬伺服器加一條故障規則，上線前就能看到你的程式怎麼反應。
+          </p>
+        </div>
+        <div class="wrap lab">
+          <div
+            class="lab-toggle"
+            role="group"
+            data-i18n-aria="fault.aria"
+            aria-label="伺服器的回應方式"
+          >
+            <button type="button" data-fault="ok" aria-pressed="true" data-i18n="fault.ok">
+              正常回覆
+            </button>
+            <button
+              type="button"
+              data-fault="exception"
+              aria-pressed="false"
+              data-i18n="fault.exception"
+            >
+              例外碼 2
+            </button>
+            <button
+              type="button"
+              data-fault="timeout"
+              aria-pressed="false"
+              data-i18n="fault.timeout"
+            >
+              不回應
+            </button>
+            <button type="button" data-fault="delay" aria-pressed="false" data-i18n="fault.delay">
+              延遲
+            </button>
+          </div>
+          <div class="lane" data-fault="ok">
+            <div class="node node-client">
+              <strong>Client</strong><span class="node-state"></span>
+            </div>
+            <div class="wire"><span class="pulse" aria-hidden="true"></span></div>
+            <div class="node node-server">
+              <strong>Server</strong><span class="node-rule"></span>
+            </div>
+          </div>
+          <ol class="lane-log" aria-hidden="true"></ol>
+          <p class="note" data-i18n="fault.note">
+            示意動畫。規則可以限定 Unit ID、位址與讀寫方向，也可以每 N
+            次觸發一次，或在幾秒後自動失效。
+          </p>
+        </div>
+      </section>
+
+      <section class="section scan">
+        <div class="wrap scan-grid">
+          <div class="scan-copy">
+            <h2 data-i18n="scan.title">匯流排上有誰，掃一次就知道</h2>
+            <p data-i18n="scan.text">
+              有些站號會回資料，有些會拒絕，有些只是閘道器代答。ModKit
+              把四種結果分開標示，不會把閘道器的錯誤當成設備在線。
+            </p>
+            <ul class="legend">
+              <li data-kind="ok"><span data-i18n="scan.ok">OK：回了資料</span></li>
+              <li data-kind="exception">
+                <span data-i18n="scan.exception">EXCEPTION：設備拒絕</span>
+              </li>
+              <li data-kind="gateway"><span data-i18n="scan.gateway">GATEWAY：閘道器代答</span></li>
+              <li data-kind="silent"><span data-i18n="scan.silent">NO REPLY：沒有回覆</span></li>
+            </ul>
+            <button type="button" class="btn btn-secondary" id="scan-again" data-i18n="scan.again">
+              再掃一次
+            </button>
+          </div>
+          <figure class="scan-figure">
+            <div class="unit-grid" aria-hidden="true"></div>
+            <figcaption><span class="scan-readout">Unit ID 0–255</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section duo" id="split">
+        <div class="wrap split-head">
+          <h2 data-i18n="split.title">沒有設備，也能測</h2>
+          <p data-i18n="split.text">
+            Split 模式把 Client 和 Server 開成兩個視窗，經由 127.0.0.1
+            對接。點位表、寫入和例外處理，都能先在自己的電腦上走一遍。
+          </p>
+        </div>
+        <div class="duo-stage">
+          <button
+            type="button"
+            class="duo-window duo-client"
+            data-zoom="./assets/split-client.webp"
+          >
+            <img
+              src="./assets/split-client.webp"
+              width="2960"
+              height="1834"
+              loading="lazy"
+              data-i18n-alt="alt.splitClient"
+              alt="Split 模式的 Client 視窗，已連線並讀到數值"
+            />
+          </button>
+          <button
+            type="button"
+            class="duo-window duo-server"
+            data-zoom="./assets/split-server.webp"
+          >
+            <img
+              src="./assets/split-server.webp"
+              width="2800"
+              height="1776"
+              loading="lazy"
+              data-i18n-alt="alt.splitServer"
+              alt="Split 模式的 Server 視窗，正在提供模擬數值"
+            />
+          </button>
+        </div>
+      </section>
+
+      <section class="section mcp" id="mcp">
+        <div class="wrap mcp-grid">
+          <div>
+            <h2 data-i18n="mcp.title">把點位表貼給 AI，剩下的讓它接</h2>
+            <p data-i18n="mcp.text">
+              ModKit 內建 MCP 伺服器。AI 代理可以讀懂規格書、建好 Client 和模擬
+              Server，再逐點比對兩邊的數值。
+            </p>
+            <p data-i18n="mcp.guard">
+              MCP 預設關閉，只有你能打開。寫入實體設備另有一個開關，也是預設關閉。
+            </p>
+          </div>
+          <figure class="agent">
+            <figcaption><code>closed_loop_test</code></figcaption>
+            <ol class="agent-steps">
+              <li><code>server_create</code><span data-i18n="agent.1">建立模擬伺服器</span></li>
+              <li>
+                <code>server_apply_point_table</code
+                ><span data-i18n="agent.2">把點位表套到 Server</span>
+              </li>
+              <li>
+                <code>client_set_connection</code
+                ><span data-i18n="agent.7">把 Client 指向 127.0.0.1</span>
+              </li>
+              <li>
+                <code>client_apply_point_table</code
+                ><span data-i18n="agent.3">同一份套到 Client</span>
+              </li>
+              <li><code>client_connect</code><span data-i18n="agent.4">連上模擬伺服器</span></li>
+              <li><code>client_read_points</code><span data-i18n="agent.5">讀回每個點位</span></li>
+              <li><code>server_get_values</code><span data-i18n="agent.6">逐點比對</span></li>
+            </ol>
+          </figure>
+        </div>
+        <div class="wrap prompt-card">
+          <div class="prompt-head">
+            <h3 data-i18n="mcp.promptTitle">讓 AI 代理替你安裝</h3>
+            <p data-i18n="mcp.promptText">貼給 Claude Code、Codex 或其他能執行終端機指令的代理。</p>
+            <button type="button" class="btn btn-primary" id="copy-prompt-btn" data-i18n="mcp.copy">
+              複製提示詞
+            </button>
+          </div>
+          <pre id="mcp-prompt-code" tabindex="0">
+Install ModKit from its latest release at https://github.com/0lNicky/modkit/releases
+and connect it to yourself as an MCP server. Do these in order, and stop at step 2.
+Do not build from source.
+
+1. Download the installer for my OS and CPU from the latest release, and install it:
+   macOS .dmg (arm64 for Apple silicon, x64 for Intel), Windows x64-setup.exe, Linux
+   .deb or .AppImage. For example: gh release download -R 0lNicky/modkit --pattern "*arm64.dmg"
+   On macOS, run xattr -dr com.apple.quarantine /Applications/ModKit.app before starting it.
+   Then start ModKit.
+2. Ask me to open the ModKit window, press the settings button on the Home screen,
+   open the MCP page and switch "Enable MCP" on. It is off by default and only I can
+   switch it. Leave "Allow writes to devices" off unless I say otherwise. Wait for me.
+3. Read the token from mcp.json in ModKit's user data directory:
+   macOS ~/Library/Application Support/ModKit, Windows %APPDATA%\ModKit,
+   Linux ~/.config/ModKit.
+4. Register the MCP server in the client you are running in.
+   - Claude Code:
+     claude mcp add --transport http modkit http://127.0.0.1:15502/mcp --header "Authorization: Bearer &lt;token&gt;"
+   - A client without HTTP headers (Codex and others): ask me to copy the stdio command
+     shown on the same MCP page ("Any client that starts a stdio server") and register
+     it. It reads the token from mcp.json by itself.
+5. Check it: call the tool server_list.
+6. Tell me what I can ask you now. The MCP prompts take a pasted point table:
+   point_table_to_client reads the device, point_table_to_simulator builds a simulated
+   server, closed_loop_test checks both against each other.</pre
+          >
+        </div>
+      </section>
+
+      <section class="section gallery" id="showcase">
+        <div class="wrap split-head">
+          <h2 data-i18n="gallery.title">實機畫面</h2>
+          <p data-i18n="gallery.text">以下都是 ModKit 的實際截圖。點一下放大。</p>
+        </div>
+        <div
+          class="reel"
+          tabindex="0"
+          role="region"
+          data-i18n-aria="gallery.title"
+          aria-label="實機畫面"
+        >
+          <figure>
+            <button type="button" data-zoom="./assets/client-bitmap.webp">
+              <img
+                src="./assets/client-bitmap.webp"
+                width="2960"
+                height="1834"
+                loading="lazy"
+                data-i18n-alt="gallery.bitmap"
+                alt="Bitmap：16 個位元各自的燈號、顏色與註解"
+              />
+            </button>
+            <figcaption data-i18n="gallery.bitmap">
+              Bitmap：16 個位元各自的燈號、顏色與註解
+            </figcaption>
+          </figure>
+          <figure>
+            <button type="button" data-zoom="./assets/client-transaction-log.webp">
+              <img
+                src="./assets/client-transaction-log.webp"
+                width="2960"
+                height="1834"
+                loading="lazy"
+                data-i18n-alt="gallery.log"
+                alt="通訊紀錄：原始 Hex 封包，可匯出 CSV"
+              />
+            </button>
+            <figcaption data-i18n="gallery.log">通訊紀錄：原始 Hex 封包，可匯出 CSV</figcaption>
+          </figure>
+          <figure>
+            <button type="button" data-zoom="./assets/server-overview.webp">
+              <img
+                src="./assets/server-overview.webp"
+                width="2960"
+                height="1834"
+                loading="lazy"
+                data-i18n-alt="gallery.server"
+                alt="Server：固定值、隨機值、斜坡與系統時間"
+              />
+            </button>
+            <figcaption data-i18n="gallery.server">
+              Server：固定值、隨機值、斜坡與系統時間
+            </figcaption>
+          </figure>
+          <figure>
+            <button type="button" data-zoom="./assets/client-scan-unit-ids.webp">
+              <img
+                src="./assets/client-scan-unit-ids.webp"
+                width="2664"
+                height="1654"
+                loading="lazy"
+                data-i18n-alt="gallery.scan"
+                alt="Unit ID 掃描：每種暫存器類型各自的結果"
+              />
+            </button>
+            <figcaption data-i18n="gallery.scan">Unit ID 掃描：每種暫存器類型各自的結果</figcaption>
+          </figure>
+          <figure>
+            <button type="button" data-zoom="./assets/settings-mcp.webp">
+              <img
+                src="./assets/settings-mcp.webp"
+                width="2960"
+                height="1834"
+                loading="lazy"
+                data-i18n-alt="gallery.mcp"
+                alt="MCP 設定：啟用、寫入保護與連線指令"
+              />
+            </button>
+            <figcaption data-i18n="gallery.mcp">MCP 設定：啟用、寫入保護與連線指令</figcaption>
+          </figure>
+        </div>
+
+        <dl class="wrap specs">
+          <div>
+            <dt data-i18n="spec.transport">傳輸</dt>
+            <dd>TCP, RTU, RTU over TCP</dd>
+          </div>
+          <div>
+            <dt data-i18n="spec.types">資料型別</dt>
+            <dd data-i18n="spec.typesValue">
+              int / uint 16、32、64，float，double，UTF-8，UNIX，IEC 60870-5 時間，Bitmap
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="spec.servers">模擬伺服器</dt>
+            <dd data-i18n="spec.serversValue">最多 10 台 TCP，或一台 RTU。Unit ID 0–255</dd>
+          </div>
+          <div>
+            <dt data-i18n="spec.faults">故障規則</dt>
+            <dd data-i18n="spec.faultsValue">每台最多 32 條</dd>
+          </div>
+          <div>
+            <dt data-i18n="spec.log">通訊紀錄</dt>
+            <dd data-i18n="spec.logValue">保留最近 1,000 筆</dd>
+          </div>
+          <div>
+            <dt data-i18n="spec.undo">復原</dt>
+            <dd data-i18n="spec.undoValue">100 步，設定可存成 JSON 專案檔</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section download" id="download">
+        <div class="wrap">
+          <h2 data-i18n="dl.title">換你讀自己的設備</h2>
+          <div class="platforms">
+            <a
+              data-os="mac"
+              href="https://github.com/0lNicky/modkit/releases/latest"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>macOS</strong><span>Apple Silicon, Intel</span
+              ><span class="ext">.dmg</span></a
+            >
+            <a
+              data-os="windows"
+              href="https://github.com/0lNicky/modkit/releases/latest"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Windows</strong><span>x64</span><span class="ext">.exe</span></a
+            >
+            <a
+              data-os="linux"
+              href="https://github.com/0lNicky/modkit/releases/latest"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Linux</strong><span>x64, arm64</span
+              ><span class="ext">.deb / .AppImage</span></a
+            >
+          </div>
+          <p class="docs-links">
+            <a
+              href="https://github.com/0lNicky/modkit/blob/main/docs/manual/README.md"
+              target="_blank"
+              rel="noreferrer"
+              data-i18n="docs.manual"
+              >使用手冊</a
+            >
+            <a
+              href="https://github.com/0lNicky/modkit/blob/main/docs/mcp.md"
+              target="_blank"
+              rel="noreferrer"
+              data-i18n="docs.mcp"
+              >MCP 說明文件</a
+            >
+            <a
+              href="https://github.com/0lNicky/modkit/blob/main/CHANGELOG.md"
+              target="_blank"
+              rel="noreferrer"
+              data-i18n="docs.changelog"
+              >更新紀錄</a
+            >
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <p>
+        ModKit, MIT License. <span data-i18n="footer.forkPrefix">Fork 自</span>
+        <a href="https://github.com/ploxc/modbux" target="_blank" rel="noreferrer">ploxc/modbux</a>
+      </p>
+      <p class="footer-links">
+        <a href="https://github.com/0lNicky/modkit" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/0lNicky/modkit/releases" target="_blank" rel="noreferrer"
+          >Releases</a
+        >
+        <a href="https://github.com/0lNicky/modkit/issues" target="_blank" rel="noreferrer"
+          >Issues</a
+        >
+      </p>
+    </footer>
+
+    <dialog class="lightbox" id="lightbox">
+      <button
+        type="button"
+        class="lightbox-close"
+        data-i18n-aria="lightbox.close"
+        aria-label="關閉"
+      >
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" />
+        </svg>
+      </button>
+      <img id="lightbox-img" alt="" />
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

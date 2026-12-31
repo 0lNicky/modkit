@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Modbux will be documented in this file.
+All notable changes to ModKit will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -9,6 +9,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Read groups.** You define what the client reads: a group is one request,
+  with a register type, a start address, a length and a name. Each type has its
+  own tab and its own list beside the grid, and Read and Poll ask for every
+  group of every type. Each group says how its last read went: the response
+  time, the Modbus exception and its code, or a timeout, with how often it
+  failed in a row and when it last succeeded. A group that failed shows no
+  values, and the others go on. Group from mapping makes the groups from the
+  registers you gave a data type, or the coils and discrete inputs you gave a
+  comment. A configuration from before read groups opens with the range its
+  toolbar held as one group.
+- **A byte order per read group.** Devices with different word orders behind
+  one gateway read right at the same time. The View menu sets the one a new
+  group starts with.
+- **See whether the TCP connection stands.** The toolbar says how long ago the
+  device last answered, an exception included, and turns orange once nothing
+  has answered for the seconds you set.
+- **Write from the group you are looking at, also during a poll.** Coils have
+  ON and OFF in every row and Write multiple on their group. The dialog for a
+  holding register shows the registers it sends before you send them. The
+  result stands on the header of the group, and the groups the write reached
+  are read again.
+- **Turn what a register scan found into read groups.** A scan keeps its
+  results in a group of its own above the others, which no poll reads, until
+  you turn it into read groups or clear it.
+- **Choose what the grid shows.** The View menu holds the address base, the
+  columns of each register type, the decoded columns, raw values and Mapped
+  points only.
+- **Read groups over MCP.** An agent lists, adds, changes and removes them with
+  `client_list_read_groups`, `client_add_read_group`,
+  `client_update_read_group` and `client_remove_read_group`, and
+  `client_read_points` answers per group.
 - **Undo and redo.** Cmd+Z or Ctrl+Z undoes the last change to the view you
   are on, and Cmd+Shift+Z, Ctrl+Shift+Z or Ctrl+Y redoes it. On the client that
   is the connection and register settings and the mapping, with a Load or a
@@ -16,9 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   add, edit, remove or switch, a server's name, port and byte order, and a
   server you create, delete, clear or open. An undo shows you what it changes,
   and the server's steps go with the server view into its own window and back.
-  A connection setting waits until you disconnect, and Modbux says so, as it
+  A connection setting waits until you disconnect, and ModKit says so, as it
   does when there is nothing left to undo. In a text field the keys undo your
-  typing. Each view keeps its last 100 steps until Modbux closes.
+  typing. Each view keeps its last 100 steps until ModKit closes.
 - **Ramp registers.** A server register can count up or down: pick Ramp in
   the add register dialog and set Start, Step, Min, Max and Interval. Every
   interval adds Step, and a negative Step counts down. When the next value
@@ -30,6 +61,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Modbux is now ModKit, and its versions start at 0.1.0.** ModKit keeps its
+  data in a folder of its own, so it starts without the setup Modbux saved. The
+  update notice in Modbux does not announce it, because 0.1.0 is lower than the
+  version Modbux has: download ModKit from the releases page. The 2.3.0 entry
+  below and the ones under it are Modbux's.
+- **A configuration Modbux 2.0.0 or later saved does not open in ModKit.**
+  Opening one is refused with a message naming `modkitVersion`, and what is on
+  screen stays.
 - **Switching read configuration reads nothing by itself.** Turning it on
   shows the mapping, and Read or the poll fills in the values. A read the
   switch started could land after you switched back, and filled the grid
@@ -37,14 +76,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Scans no longer pause between requests.** A register scan and a unit ID
   scan waited 10 ms after every request, so a device that answers quickly was
   asked at a fraction of its pace. A register scan of 10,000 addresses in
-  chunks of 10 took 13 seconds against Modbux's own server and now takes about
+  chunks of 10 took 13 seconds against ModKit's own server and now takes about
   2. A slow device scans as fast as before, and the progress bar still moves.
+
+### Removed
+
+- **The address and length in the client toolbar.** A read group holds them.
+- **Read configuration.** Group from mapping makes groups that cover the mapped
+  registers, and Mapped points only leaves the other rows out of the grid.
+- **The byte order button of the client.** Each read group has its own.
+- **Load Dummy Data.** The grid shows the rows of a group before it is read, so
+  a register can be mapped without a device.
 
 ### Fixed
 
+- **A connect that timed out no longer sends your writes to that device.** Over
+  Modbus TCP and RTU over TCP, a connect that timed out could still open
+  afterwards. The next Connect, to any host or port, then said "Already
+  connected" and sent every read and write to the device that timed out. A
+  connect that times out is now closed for good, and the next Connect opens a
+  connection of its own.
+- **Cancelling a connect an agent started no longer blocks the agent.** When an
+  MCP `client_connect` was still opening over Modbus TCP or RTU over TCP and you
+  pressed Cancel, that connect never answered. Every MCP command the window
+  carries out after it then failed after 10 seconds, adding a read group
+  included. The connect now answers that it was cancelled, and the next command
+  runs.
+- **A disconnect the device does not finish no longer holds on to it.** Over
+  Modbus TCP and RTU over TCP, a device that kept its end of the connection
+  open after you pressed Disconnect left the client holding that connection.
+  The next Connect, to any host or port, said "Already connected" and went on
+  talking to that device. The client now drops such a connection after the
+  disconnect times out, and the next Connect opens a connection of its own.
+- **A Modbus TCP device that resets the connection is shown as lost.** When the
+  device reset the connection rather than closing it, the client went on
+  showing Connected and never reconnected. A poll running at the time stopped
+  and showed Disconnected. A reset now reconnects the way a close does, and a
+  poll that was running resumes.
+- **Cancelling an automatic reconnect cancels it for good.** When you pressed
+  Cancel while the client waited between two reconnect attempts, the next
+  Connect you pressed that failed started reconnecting by itself. It now fails
+  once and shows Disconnected.
+- **The client makes every reconnect attempt it counts.** After a connection
+  was lost, the window counted up to "Reconnecting (5/5)" while the client made
+  four attempts and gave up without the fifth. It now makes all five, each
+  number shown is the attempt that goes out. It waits 3 seconds after each
+  failed attempt, so it gives up about 15 seconds after the connection was lost
+  where every attempt is refused at once, and about 30 seconds where every
+  attempt times out after its 3 seconds.
+- **A point table that makes too many read groups leaves the client as it was.**
+  When an agent's `client_apply_point_table` named another unit id and its
+  table made more than 256 read groups of one type, the table was refused but
+  every group's status was gone, in the window and in `client_list_read_groups`,
+  and so were the values and scan results in the window. The table is now
+  refused before anything changes.
+- **A read group no longer shows another device's last success.** After you
+  switched the host, the TCP port, the COM port or the protocol and kept the
+  unit id, every group kept the time it last read OK and its failures in a row
+  from the device before, in the window and in MCP `client_list_read_groups`.
+  Changing any of them now clears every group's status, values and scan
+  results, the way changing the unit id does.
+- **Over RTU, a late answer no longer shows up as another group's values.** An
+  RTU frame does not say which request it answers, so an answer that came after
+  its timeout was taken by the next group, and every group after it could show
+  the values of the one before. A request that is not answered now holds the
+  line until twice its timeout after it went out: the client sends nothing to
+  any unit in that time and discards what arrives. The same goes for an answer
+  with a wrong checksum, and for a request cut off by a disconnect when you
+  connect to the same port or host again. A silent group, a silent chunk of a
+  register scan and a silent unit of a unit ID scan take up to twice the
+  timeout. Stopping, disconnecting and editing a group or the unit ID do not
+  wait for it, and the next request does. An answer slower than twice the
+  timeout can still land on another group, so set the timeout above your slowest
+  device. This holds for serial RTU and RTU over TCP. Modbus TCP is as fast as
+  before.
 - **Exception 11 no longer tells you to retry later.** A gateway or a server
   answering exception 11 read "retry request again later", while the Modbus
-  specification says the target device is usually not there, and Modbux's own
+  specification says the target device is usually not there, and ModKit's own
   server sends it for a unit ID it does not host. The message now says so.
 - **A unit ID scan stops at the last address.** Address 65535 with a length of
   2 asked every unit for an address that does not exist. The Length field now
@@ -75,7 +183,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and register type it asks. None of it is worth keeping
   across a launch, and none of it is written any more.
 - **A register a saved session cannot read no longer resets every server.** One
-  register Modbux refused reset the whole server setup to its defaults: every
+  register ModKit refused reset the whole server setup to its defaults: every
   server, with its name, port and registers. It now costs the registers of the
   one server holding it, and every other server comes back as it was.
 - **A blank COM port is no longer sent to the serial connection.** Clearing the
@@ -90,7 +198,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fills the grid on its own and is left alone, as before. A read already on the
   line when you change it no longer fills the grid back in either: its answer
   says nothing about which unit ID, address or register type it was sent for,
-  so Modbux drops it rather than draw it under the new one.
+  so ModKit drops it rather than draw it under the new one.
 - **A server configuration that puts one register at two addresses is now
   refused.** A register is stored under its address and names that address
   again in its own settings, and a file whose two disagreed opened: the server
@@ -99,7 +207,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the row behind. A file like that is refused by name now, and a register like
   that in a saved session is dropped rather than opened.
 - **A second write no longer goes out while the first is still on the line.**
-  Modbux sends one request at a time, and a poll, a scan or a read already
+  ModKit sends one request at a time, and a poll, a scan or a read already
   running refused a second. A write did not: two bit toggles a click apart in
   the client's bitmap panel put two requests on one connection, and the second
   carried the word from before the first. A write now holds the connection until
@@ -139,7 +247,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   back rounded. Writing one more word to that register afterwards collapsed it
   to the last word alone. A DATETIME at the far end of the range read back one
   millisecond late for the same reason.
-- **A configuration from a newer Modbux is now checked before it is loaded.** It
+- **A configuration from a newer ModKit is now checked before it is loaded.** It
   was the one file that went in unread: the fields were taken as they came, so a
   register map a newer version writes differently was written straight into the
   app. The warning said some features may not work correctly. The file is now
@@ -159,7 +267,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   about a property of null. A file claiming a version that is not a number got
   one of those or the newer-version warning, depending on the value.
 - **Opening the wrong file no longer empties the server.** Picking a client
-  config, or any file Modbux cannot read as a server config, cleared the setup
+  config, or any file ModKit cannot read as a server config, cleared the setup
   that was on screen before anything had read the file, and then reported the
   failure. The file is read first now, and a refused one costs nothing.
 - **The server view no longer comes up blank and stays that way.** One thing main
@@ -206,7 +314,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The RTU status light is right in a window that just opened.** It is set from
   a message the server sends when it starts or stops, so a window opened after
   that showed the server as stopped while it was running. The window now asks.
-- **A config file Modbux refuses now says which register and which field.** One
+- **A config file ModKit refuses now says which register and which field.** One
   malformed register was reported as `serverRegistersPerUnit.1: Invalid input`,
   naming neither the address nor what was wrong with it, and a unit id outside
   0 to 255 produced a message that listed all 256 of them.
@@ -215,7 +323,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   register past the last one that group holds.
 - **Writing a value as UTF-8 no longer writes a zero.** The write dialog lists
   UTF-8 with the number types and has no field for the characters, so the write
-  went out as one register of 0 over whatever the address held. Modbux now says
+  went out as one register of 0 over whatever the address held. ModKit now says
   it cannot write the value as UTF-8 and sends nothing.
 - **The date picker now writes the date it shows.** Opening a stored UNIX or
   DATETIME register to edit it put the current time in the field instead of the
@@ -291,17 +399,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the connection took too long, the client was replaced by a fresh one that
   nobody was listening to, so for the rest of the session a dropped connection
   went unreported and was never reconnected. The client it replaced went the
-  other way: Modbux kept listening to it, and on a serial port it kept the port
+  other way: ModKit kept listening to it, and on a serial port it kept the port
   open, so its own close could arrive later as a connection lost on the
-  connection that had taken its place. Modbux now stops listening to it. On a
-  serial port it also says that the port may stay open until you close Modbux,
+  connection that had taken its place. ModKit now stops listening to it. On a
+  serial port it also says that the port may stay open until you close ModKit,
   which is what a "Cannot lock port" on the next connect means.
 - **The transaction log no longer marks a good read as failed.** Reading a
   configuration reads one group of addresses at a time, and once one group
   failed, every group after it was logged carrying that group's error.
 - **A server that fails to start says so.** The port was reported back to the
   view before the server had actually taken it, so a port claimed in the
-  meantime left you with a server that looked up and answered nothing. Modbux
+  meantime left you with a server that looked up and answered nothing. ModKit
   now waits for the answer, moves to the next free port, and keeps a server on
   its old port when a port change cannot be completed.
 - **On Linux the offer to unblock port 502 now reaches the split window too.**
@@ -334,7 +442,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reading "read InputRegisters here" came back as "read input_registers here".
   Saving after that made it permanent. The rename now applies to the keys it was
   written for, and only to a configuration old enough to need it.
-- **On macOS, opening Modbux again while it sits in the Dock with no window now
+- **On macOS, opening ModKit again while it sits in the Dock with no window now
   brings the window back.** It used to answer with a red "A JavaScript error
   occurred in the main process" dialog and no window at all. Your client stays
   connected and polling the whole time, and the server keeps the connections it
@@ -376,7 +484,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   handed to the serial library in a place it does not read, so every serial
   server opened at 8 data bits and 1 stop bit whatever the panel showed. Baud
   rate and parity always arrived, and the client was never affected.
-- **Nothing else goes out in the middle of a read.** Modbux waited for a poll
+- **Nothing else goes out in the middle of a read.** ModKit waited for a poll
   and for both scans before it read or wrote, and not for a read of its own, so
   anything asked for while a long read was still on the wire put a second
   request on the line. Measured over RTU with two reads: the registers the first
@@ -403,9 +511,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that no port was available and leave the field alone. A server that was
   already running keeps the port it had, rather than losing the one it was on to
   a search that found nothing.
-- **The update notice no longer opens GitHub in a Modbux window.** The split out
+- **The update notice no longer opens GitHub in a ModKit window.** The split out
   server window showed the same notice as the main one, and its Download latest
-  release link opened the release page in a second Modbux window rather than in
+  release link opened the release page in a second ModKit window rather than in
   the browser. The notice is the main window's alone now, and a link from either
   window opens in the browser.
 - **A Linear Interpolation endpoint no longer loses its decimals.** Its four
@@ -414,7 +522,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   value, min and max fields on the server side take.
 - **A read no longer fails on a device whose answer carries half a register.**
   The reply declares how many bytes it holds, and a device declaring an odd
-  number leaves a byte no register is made of. Modbux read past the end of it
+  number leaves a byte no register is made of. ModKit read past the end of it
   and the read stopped with `Attempt to access memory outside buffer bounds`
   rather than showing the registers that did come through. The trailing byte is
   dropped now.
@@ -423,8 +531,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so a session that added and deleted servers kept growing. It also said "No
   server found" for a server that was never started, which is a server you can
   delete like any other.
-- **A serial error Modbux does not recognise now names the port it came from.**
-  The port was in front of the two messages Modbux writes itself and missing
+- **A serial error ModKit does not recognise now names the port it came from.**
+  The port was in front of the two messages ModKit writes itself and missing
   from the one that hands the driver's own text through, which is the message a
   bug report gets written about.
 - **A port another server already holds now says so.** Typing it into a second
@@ -460,15 +568,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Unit 0 is the broadcast address on RTU.** A request to 0 goes to every
   device on the bus at once and none of them replies, so registers you put on
   unit 0 cannot be read back over serial. A write to 0 still lands, on every
-  unit the server hosts, and nothing goes back on the line. Modbux says so once
+  unit the server hosts, and nothing goes back on the line. ModKit says so once
   while the RTU server is running and unit 0 holds registers. Over TCP there is
   no broadcast and unit 0 stays an ordinary address.
 - **The parity list offers none, even and odd.** Mark and space were in it, and
   on macOS and Linux picking either one failed the connection outright, because
-  the serial layer Modbux uses has no setting for them on those platforms. A
+  the serial layer ModKit uses has no setting for them on those platforms. A
   saved configuration that carries one now comes back on none, with the com port
   and baud rate beside it kept.
-- **Modbux follows your system's setting to reduce motion.** With it on, a
+- **ModKit follows your system's setting to reduce motion.** With it on, a
   button no longer ripples when you click it, dialogs, menus and tooltips appear
   at once, and a busy spinner stands still.
 

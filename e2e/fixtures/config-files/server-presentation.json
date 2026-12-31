@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "modbuxVersion": "2.0.0",
+  "modkitVersion": "2.0.0",
   "name": "Solar Edge 10K",
   "littleEndian": false,
   "serverRegistersPerUnit": {
@@ -61,13 +61,13 @@
           }
         },
         "4": {
-          "value": 50.01,
+          "value": 60.01,
           "params": {
             "address": 4,
             "registerType": "holding_registers",
             "dataType": "float",
             "comment": "Grid Frequency (Hz)",
-            "value": 50.01
+            "value": 60.01
           }
         },
         "6": {

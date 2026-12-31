@@ -1,5 +1,5 @@
 import { test as base, expect, type ElectronApplication, type Page } from '@playwright/test'
-import { launchElectron, evaluateMain } from './launch'
+import { evaluateMain, launchElectron, mainWindow } from './launch'
 import { cleanServerState, navigateToHome } from './helpers'
 
 export type ElectronFixtures = {
@@ -32,7 +32,7 @@ export async function resetApp(app: ElectronApplication, page: Page): Promise<vo
   await evaluateMain(() =>
     app.evaluate(({ BrowserWindow }) => {
       BrowserWindow.getAllWindows()
-        .filter((w) => w.getTitle() !== 'Modbux')
+        .filter((w) => w.getTitle() !== 'ModKit')
         .forEach((w) => w.close())
     })
   )
@@ -97,6 +97,9 @@ export const test = base.extend<ElectronTestFixtures, ElectronFixtures>({
     // eslint-disable-next-line no-empty-pattern
     async ({}, use): Promise<void> => {
       const app = await launchElectron()
+      // Tracing reaches into every page, and the splash screen closing under it
+      // fails the start.
+      await mainWindow(app)
       if (tracing) await app.context().tracing.start({ snapshots: true })
 
       await evaluateMain(() =>
@@ -113,29 +116,7 @@ export const test = base.extend<ElectronTestFixtures, ElectronFixtures>({
 
   mainPage: [
     async ({ electronApp }, use): Promise<void> => {
-      let page: Page | undefined
-      let searchCount = 0
-
-      while (searchCount < 10) {
-        searchCount++
-
-        // Check BrowserWindow title (HTML <title> was removed to not override it)
-        const found = await evaluateMain(() =>
-          electronApp.evaluate(({ BrowserWindow }) =>
-            BrowserWindow.getAllWindows().some((w) => w.getTitle() === 'Modbux')
-          )
-        )
-
-        if (found && electronApp.windows().length === 1) {
-          page = electronApp.windows()[0]
-          break
-        }
-
-        await new Promise((r) => setTimeout(r, 1000))
-      }
-
-      if (!page) throw new Error('Modbux main window not found!')
-
+      const page = await mainWindow(electronApp)
       await page.waitForLoadState('domcontentloaded')
       await page.waitForTimeout(500)
 

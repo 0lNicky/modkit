@@ -6,8 +6,11 @@ import {
   ClientSetConnectionPayload,
   ClientSetConnectionResult,
   ClientWriteOutcome,
-  configuredReadGroups,
   ConnectionConfig,
+  groupsFromMapping,
+  MAX_READ_GROUPS_PER_TYPE,
+  RegisterMapping,
+  RegisterTypeSchema,
   ServerApplyPointTablePayload,
   ServerSetValuesPayload,
   ServerSetValuesResult,
@@ -17,6 +20,7 @@ import {
 import { useClientZustand } from '@renderer/context/client.zustand'
 import {
   asOneClientStep,
+  currentConfiguration,
   writeClientConfiguration,
   writeClientSettings
 } from '@renderer/context/clientUndo'
@@ -76,38 +80,76 @@ const clientSetConnection = async (
 }
 
 /**
- * Replaces the mapping, and sets the read window, the byte order and the unit
- * id the table names, as one step to undo. The name is kept.
+ * Whether the groups `registerMapping` makes fit, type by type, in the groups one
+ * type holds, which `editReadGroups` refuses past.
  *
- * Read configuration is switched on where the window's type has a group to
- * read, because the toolbar's read is one request of at most 125 registers.
- * A bit type configures no group, and the toggle turns itself off there.
+ * Asked before anything is written. The unit id goes in first, and a unit id
+ * that changes forgets every group status and row, in the window and in main,
+ * so a table refused after it could put the unit id back and not what it cost.
+ */
+const groupsFit = (registerMapping: RegisterMapping): boolean => {
+  const { registerConfig } = useClientZustand.getState()
+  return RegisterTypeSchema.options.every(
+    (type) =>
+      groupsFromMapping(type, registerMapping[type], {
+        byteOrder: byteOrderOf(registerConfig),
+        addressBase: registerConfig.addressBase,
+        createId: () => ''
+      }).length <= MAX_READ_GROUPS_PER_TYPE
+  )
+}
+
+/**
+ * Replaces the mapping and the read groups of each register type the table has
+ * points in, and sets the register type on screen, the byte order and the unit
+ * id the table names, as one step to undo.
+ *
+ * The groups are made once the byte order is in, because they start with it.
+ * A table whose groups do not fit is refused before anything is written, and
+ * where one type's groups are refused after that, everything is put back.
  */
 const clientApplyPointTable = async ({
   registerMapping,
-  window,
+  registerType,
   byteOrder,
   unitId
 }: ClientApplyPointTablePayload): Promise<ClientApplyPointTableResult> => {
-  const { name, connectionConfig, registerConfig } = useClientZustand.getState()
+  const before = currentConfiguration()
+  const { connectionConfig, registerConfig } = before
   let outcome = 'refused' as ClientWriteOutcome
+  if (!groupsFit(registerMapping)) {
+    return {
+      outcome,
+      registerConfig,
+      readGroups: before.readGroups,
+      unitId: connectionConfig.unitId
+    }
+  }
   await asOneClientStep(async () => {
     outcome = await writeClientConfiguration({
-      name,
+      ...before,
       connectionConfig: { ...connectionConfig, unitId: unitId ?? connectionConfig.unitId },
       registerConfig: {
         ...registerConfig,
-        ...window,
+        type: registerType,
         ...(byteOrder ? byteOrderFlags(byteOrder) : {})
       },
-      registerMapping,
-      readConfiguration: configuredReadGroups(true, window.type, registerMapping).length > 0
+      registerMapping
     })
+    if (outcome !== 'done') return
+    for (const type of RegisterTypeSchema.options) {
+      if (Object.keys(registerMapping[type]).length === 0) continue
+      if (await useClientZustand.getState().autoGroupFromMapping(type, 'replace')) continue
+      await writeClientConfiguration(before)
+      outcome = 'refused'
+      return
+    }
   })
   const after = useClientZustand.getState()
   return {
     outcome,
     registerConfig: after.registerConfig,
+    readGroups: after.readGroups,
     unitId: after.connectionConfig.unitId
   }
 }

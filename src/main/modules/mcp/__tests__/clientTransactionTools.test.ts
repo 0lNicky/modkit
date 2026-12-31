@@ -99,20 +99,26 @@ describe('client_get_transactions', () => {
 })
 
 describe('the failure of client_read_points', () => {
+  /** A context with one group, which a read that answers no result has not read. */
+  const connectedWithAGroup = () => {
+    const context = connected()
+    context.setReadGroups({
+      holding_registers: [{ id: 'a', name: 'a', address: 0, length: 1, byteOrder: 'ABCD' }]
+    })
+    return context
+  }
+
   const failingRead = (context: ReturnType<typeof connected>) => {
-    context.read.mockImplementation(async () => {
-      context.logTransaction(transaction({ timestamp: 5000, ...exception }))
-      return {
-        read: true,
-        data: [],
-        groups: [[0, 1]],
-        errors: [{ group: [0, 1], message: 'Gateway target device failed to respond' }]
-      }
+    context.read.mockImplementation(async (_scope, onTransaction) => {
+      const failure = transaction({ timestamp: 5000, ...exception })
+      context.logTransaction(failure)
+      onTransaction?.(failure)
+      return { read: true, results: [] }
     })
   }
 
   it('carries the failed transactions logged during the call, with exceptionCode', async () => {
-    const context = connected()
+    const context = connectedWithAGroup()
     context.logTransaction(transaction({ timestamp: 10, ...exception, unitId: 99 }))
     failingRead(context)
     const client = await connectInMemory(context)
@@ -127,16 +133,15 @@ describe('the failure of client_read_points', () => {
   })
 
   it('leaves out a transaction that succeeded during the call', async () => {
-    const context = connected()
-    context.read.mockImplementation(async () => {
-      context.logTransaction(transaction({ timestamp: 5000 }))
-      context.logTransaction(transaction({ timestamp: 5001, ...exception }))
-      return {
-        read: true,
-        data: [],
-        groups: [[0, 1]],
-        errors: [{ group: [0, 1], message: 'x' }]
-      }
+    const context = connectedWithAGroup()
+    context.read.mockImplementation(async (_scope, onTransaction) => {
+      const success = transaction({ timestamp: 5000 })
+      context.logTransaction(success)
+      onTransaction?.(success)
+      const failure = transaction({ timestamp: 5001, ...exception })
+      context.logTransaction(failure)
+      onTransaction?.(failure)
+      return { read: true, results: [] }
     })
     const client = await connectInMemory(context)
 
@@ -168,8 +173,10 @@ describe('the failure of client_write', () => {
   it('carries the failed transactions logged during the call, with exceptionCode', async () => {
     const context = writable()
     context.logTransaction(transaction({ timestamp: 10, ...exception, unitId: 99 }))
-    context.writeRaw.mockImplementation(async () => {
-      context.logTransaction(transaction({ timestamp: 5000, code: 6, ...exception }))
+    context.writeRaw.mockImplementation(async (_request, onFailure) => {
+      const failed = transaction({ timestamp: 5000, code: 6, ...exception })
+      context.logTransaction(failed)
+      onFailure?.([failed])
       return { written: true, error: exception.errorMessage } as never
     })
     const client = await connectInMemory(context)

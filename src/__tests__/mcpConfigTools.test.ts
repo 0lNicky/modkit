@@ -12,7 +12,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import Ajv from 'ajv'
 import type { WebContents } from 'electron'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { MAIN_SERVER_UUID } from '@shared'
+import { defaultClientState, MAIN_SERVER_UUID } from '@shared'
 import { fireEvent, recordApiCalls, stubRenderer } from '@renderer/context/__tests__/stubRenderer'
 import type { ApiCall } from '@renderer/context/__tests__/stubRenderer'
 import { getDefaultServer } from '@renderer/context/server.zustand.helpers'
@@ -63,8 +63,16 @@ const connect = async (): Promise<Client> => {
   calls = []
   recordApiCalls(calls)
   await import('@renderer/commands')
+  const { useClientZustand } = await import('@renderer/context/client.zustand')
 
   const context = {
+    appState: {
+      // The copy main holds, which the store writes once main took it.
+      get readGroups() {
+        return useClientZustand.getState().readGroups
+      }
+    },
+    client: { groupStatuses: {}, state: defaultClientState },
     rendererCommands: commands,
     mainWindowOpen: () => true,
     allowWrites: () => false
@@ -124,7 +132,7 @@ describe('client_export_config and client_import_config', () => {
     client.getState().setRegisterMapping(3, 'comment', 'pump')
 
     const json = await ok(mcp, 'client_export_config')
-    expect(JSON.parse(json)).toMatchObject({ name: 'boiler', version: 3 })
+    expect(JSON.parse(json)).toMatchObject({ name: 'boiler', version: 4 })
 
     client.getState().setName('changed')
     client.getState().setRegisterMapping(3, 'comment', 'other')
@@ -140,7 +148,7 @@ describe('client_export_config and client_import_config', () => {
     const { client } = await stores()
     const v2 = JSON.stringify({
       version: 2,
-      modbuxVersion: '1.0.0',
+      modkitVersion: '1.0.0',
       name: 'old',
       littleEndian: false,
       registerMapping: client.getState().registerMapping
@@ -161,6 +169,35 @@ describe('client_export_config and client_import_config', () => {
     expect(result.isError).toBe(true)
     expect(result.text.length).toBeGreaterThan(0)
     expect(client.getState().name).toBe('keep')
+  })
+})
+
+describe('the read group tools', () => {
+  it('adds, changes and removes a group in the store, each as one undo step', async () => {
+    const mcp = await connect()
+    const { client, undo } = await stores()
+    client.getState().init()
+    const held = () => client.getState().readGroups.holding_registers
+
+    const added = JSON.parse(
+      await ok(mcp, 'client_add_read_group', {
+        registerType: 'holding_registers',
+        address: 10,
+        length: 2
+      })
+    )
+    expect(held()).toEqual([added.group])
+    expect(added.group).toMatchObject({ name: 'Holding Registers 10–11', byteOrder: 'ABCD' })
+
+    await ok(mcp, 'client_update_read_group', { id: added.group.id, length: 4, name: 'Power' })
+    expect(held()).toMatchObject([{ address: 10, length: 4, name: 'Power' }])
+
+    await ok(mcp, 'client_remove_read_group', { id: added.group.id })
+    expect(held()).toEqual([])
+    expect(undo.getState().client.past).toHaveLength(3)
+
+    const config = JSON.parse(await ok(mcp, 'client_get_config'))
+    expect(config.readGroups.holding_registers).toEqual([])
   })
 })
 
@@ -229,7 +266,7 @@ describe('server_create, server_list and server_delete', () => {
 
     const result = await call(mcp, 'server_create')
 
-    expect(result).toEqual({ isError: true, text: 'Modbux holds at most 10 servers' })
+    expect(result).toEqual({ isError: true, text: 'ModKit holds at most 10 servers' })
   })
 
   it('deletes a server, and refuses the main server and an unknown uuid', async () => {
@@ -354,17 +391,17 @@ describe('the resources', () => {
 
     expect(resources.map((resource) => resource.uri)).toEqual(
       expect.arrayContaining([
-        'modbux://schema/client-config',
-        'modbux://schema/server-config',
-        'modbux://schema/project',
-        'modbux://server/list',
-        `modbux://server/${MAIN_SERVER_UUID}/config`,
-        `modbux://server/${uuid}/config`
+        'modkit://schema/client-config',
+        'modkit://schema/server-config',
+        'modkit://schema/project',
+        'modkit://server/list',
+        `modkit://server/${MAIN_SERVER_UUID}/config`,
+        `modkit://server/${uuid}/config`
       ])
     )
     const { resourceTemplates } = await mcp.listResourceTemplates()
     expect(resourceTemplates.map((template) => template.uriTemplate)).toContain(
-      'modbux://server/{uuid}/config'
+      'modkit://server/{uuid}/config'
     )
   })
 
@@ -373,8 +410,8 @@ describe('the resources', () => {
     await stores()
     const { uuid } = JSON.parse(await ok(mcp, 'server_create', { name: 'sim', port: 5020 }))
 
-    const config = await mcp.readResource({ uri: `modbux://server/${uuid}/config` })
-    const list = await mcp.readResource({ uri: 'modbux://server/list' })
+    const config = await mcp.readResource({ uri: `modkit://server/${uuid}/config` })
+    const list = await mcp.readResource({ uri: 'modkit://server/list' })
 
     expect(JSON.parse(String(config.contents[0]?.text))).toMatchObject({ name: 'sim', port: 5020 })
     expect(JSON.parse(String(list.contents[0]?.text)).selectedUuid).toBe(uuid)
@@ -384,7 +421,7 @@ describe('the resources', () => {
     const mcp = await connect()
     await stores()
 
-    await expect(mcp.readResource({ uri: 'modbux://server/nope/config' })).rejects.toThrow(
+    await expect(mcp.readResource({ uri: 'modkit://server/nope/config' })).rejects.toThrow(
       'No server has uuid nope'
     )
   })
@@ -402,12 +439,12 @@ describe('the resources', () => {
         JSON.parse(String((await mcp.readResource({ uri })).contents[0]?.text))
 
       const files = [
-        ['modbux://schema/client-config', await ok(mcp, 'client_export_config')],
+        ['modkit://schema/client-config', await ok(mcp, 'client_export_config')],
         [
-          'modbux://schema/server-config',
+          'modkit://schema/server-config',
           await ok(mcp, 'server_export_config', { uuid: MAIN_SERVER_UUID })
         ],
-        ['modbux://schema/project', await ok(mcp, 'project_export')]
+        ['modkit://schema/project', await ok(mcp, 'project_export')]
       ] as const
       for (const [uri, file] of files) {
         const validate = validator(await read(uri))

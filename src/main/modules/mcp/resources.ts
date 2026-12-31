@@ -4,25 +4,25 @@ import { DEFAULT_UTF8_LENGTH } from '@shared'
 import { CLIENT_CONFIG_SCHEMA, PROJECT_SCHEMA, SERVER_CONFIG_SCHEMA } from './jsonSchemas'
 import { MAIN_WINDOW_CLOSED, McpToolContext } from './registry'
 
-export const ENCODING_RESOURCE_URI = 'modbux://encoding'
-export const CLIENT_CONFIG_RESOURCE_URI = 'modbux://client/config'
-export const CLIENT_CONFIG_SCHEMA_URI = 'modbux://schema/client-config'
-export const SERVER_CONFIG_SCHEMA_URI = 'modbux://schema/server-config'
-export const PROJECT_SCHEMA_URI = 'modbux://schema/project'
-export const SERVER_LIST_RESOURCE_URI = 'modbux://server/list'
-export const SERVER_CONFIG_TEMPLATE = 'modbux://server/{uuid}/config'
+export const ENCODING_RESOURCE_URI = 'modkit://encoding'
+export const CLIENT_CONFIG_RESOURCE_URI = 'modkit://client/config'
+export const CLIENT_CONFIG_SCHEMA_URI = 'modkit://schema/client-config'
+export const SERVER_CONFIG_SCHEMA_URI = 'modkit://schema/server-config'
+export const PROJECT_SCHEMA_URI = 'modkit://schema/project'
+export const SERVER_LIST_RESOURCE_URI = 'modkit://server/list'
+export const SERVER_CONFIG_TEMPLATE = 'modkit://server/{uuid}/config'
 
 /**
- * How Modbux reads a value out of registers, for an agent that has a point
+ * How ModKit reads a value out of registers, for an agent that has a point
  * table and has to say which data type, address and byte order each point is.
  *
  * Each claim here is what `conversion.ts` and `encoding.ts` in `@shared` do.
  */
-export const ENCODING_NOTES = `# How Modbux encodes values
+export const ENCODING_NOTES = `# How ModKit encodes values
 
 ## Addresses
 
-- Every address a Modbux tool takes or answers is the PDU address: the number
+- Every address a ModKit tool takes or answers is the PDU address: the number
   that goes on the wire, starting at 0.
 - The client's address base (\`registerConfig.addressBase\`, "0" or "1") changes
   only what the grid shows: it shows the PDU address plus the base.
@@ -55,7 +55,7 @@ export const ENCODING_NOTES = `# How Modbux encodes values
 | int64     | 4 | signed |
 | uint64    | 4 | unsigned |
 | double    | 4 | IEEE 754 double precision, shown rounded to 10 decimals |
-| datetime  | 4 | IEC 870-5 date and time, shown as yyyy/MM/dd HH:mm:ss (UTC) |
+| datetime  | 4 | IEC 60870-5 date and time, shown as yyyy/MM/dd HH:mm:ss (UTC) |
 | utf8      | ${DEFAULT_UTF8_LENGTH} by default | two characters per register, high byte first; a 0 byte reads as a space |
 
 A value of more than one register starts at its own address and takes the
@@ -63,10 +63,12 @@ addresses after it. A mapping gives a data type to the first address only.
 
 ## Byte order
 
-A client configuration has one byte order for every point, held as two flags
-in \`registerConfig\`: \`littleEndian\` reverses the order of the words, and
-\`byteSwap\` swaps the two bytes inside each word. \`client_read_points\`
-answers the order by name as \`byteOrder\`.
+Each read group of input or holding registers has its own byte order,
+\`byteOrder\`, which \`client_read_points\` and \`client_list_read_groups\`
+answer per group and \`client_update_read_group\` changes. A new group, and a
+\`client_write\` that names no order, take the client's default, held as two
+flags in \`registerConfig\`: \`littleEndian\` reverses the order of the words,
+and \`byteSwap\` swaps the two bytes inside each word.
 
 | Order | littleEndian | byteSwap | 32-bit 0x12345678, words 0 and 1 | 64-bit 0x1122334455667788, words 0 to 3 |
 | ----- | ------------ | -------- | -------------------------------- | ---------------------------------------- |
@@ -100,7 +102,7 @@ export const registerResources = (server: McpServer, context: McpToolContext): v
     'encoding',
     ENCODING_RESOURCE_URI,
     {
-      title: 'How Modbux encodes values',
+      title: 'How ModKit encodes values',
       description: 'Addresses, register types, data type widths, byte order and scaling.',
       mimeType: 'text/markdown'
     },
@@ -192,7 +194,7 @@ export const registerResources = (server: McpServer, context: McpToolContext): v
         const list = await context.rendererCommands.send('server_list').catch(() => undefined)
         return {
           resources: (list?.servers ?? []).map(({ uuid, name, port }) => ({
-            uri: `modbux://server/${uuid}/config`,
+            uri: `modkit://server/${uuid}/config`,
             name: `Server ${name || port} config`,
             mimeType: 'application/json'
           }))

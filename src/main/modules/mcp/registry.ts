@@ -17,6 +17,7 @@ export interface McpToolContext {
     ModbusClient,
     | 'read'
     | 'state'
+    | 'groupStatuses'
     | 'lastConnectError'
     | 'scanRegisters'
     | 'scanUnitIds'
@@ -26,12 +27,8 @@ export interface McpToolContext {
     | 'stopPollingAndWait'
     | 'writeRaw'
     | 'transactions'
-    | 'transactionMark'
   >
-  appState: Pick<
-    AppState,
-    'connectionConfig' | 'registerConfig' | 'registerMapping' | 'readConfiguration'
-  >
+  appState: Pick<AppState, 'connectionConfig' | 'registerConfig' | 'registerMapping' | 'readGroups'>
   /** The Modbus servers' registers, the requests masters sent them, and their fault rules. */
   server: Pick<
     ModbusServer,
@@ -92,10 +89,10 @@ export const toolError = (message: string): CallToolResult => ({
 })
 
 export const MAIN_WINDOW_CLOSED =
-  'The Modbux main window is not open. MCP works only while it is; open Modbux and try again.'
+  'The ModKit main window is not open. MCP works only while it is; open ModKit and try again.'
 
 export const WRITES_NOT_ALLOWED =
-  'Writing to devices is switched off. The user can allow it in Modbux under Settings, "Allow writes to devices".'
+  'Writing to devices is switched off. The user can allow it in ModKit under Settings, "Allow writes to devices".'
 
 /**
  * One tool, ready for `registerTools`.
