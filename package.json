@@ -1,6 +1,6 @@
 {
   "name": "modkit",
-  "version": "2.3.0-icp.4",
+  "version": "0.1.0",
   "description": "A Modbus Client/Server tool",
   "main": "./out/main/index.js",
   "author": {

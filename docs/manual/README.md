@@ -1,6 +1,6 @@
 # ModKit 使用手冊
 
-版本：`2.3.0-icp.2` | [回到中文 README](../../README.md) | [English README](../../README.en.md)
+版本：`0.1.0` | [回到中文 README](../../README.md) | [English README](../../README.en.md)
 
 ---
 
