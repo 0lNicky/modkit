@@ -66,8 +66,13 @@ const CLIENT_CONFIG = resolve(CONFIG_DIR, 'client-presentation.json')
 /** Small pause to let animations finish and state settle before a screenshot */
 const beat = (page: Page, ms = 600): Promise<void> => page.waitForTimeout(ms)
 
+/** Wait until no notification covers the corner of the window */
+const noNotifications = (page: Page): Promise<void> =>
+  expect(page.locator('.notistack-Snackbar')).toHaveCount(0, { timeout: 15_000 })
+
 /** Take a named screenshot */
 const snap = async (page: Page, name: string): Promise<Buffer> => {
+  await noNotifications(page)
   await page.mouse.move(0, 0)
   await page.evaluate(() => (document.activeElement as HTMLElement)?.blur())
   await page.waitForTimeout(100)
@@ -1044,6 +1049,18 @@ test.describe.serial('Act V — Side by Side', () => {
     await expect(mainPage.getByTestId('mcp-settings')).toBeVisible()
     await expect(mainPage.getByTestId('mcp-stdio-command')).toBeVisible()
     await beat(mainPage, 300)
+
+    // The screenshot is published, so it shows a placeholder in place of the token.
+    await mainPage.evaluate(() => {
+      const token = document.querySelector('[data-testid="mcp-token"]')?.textContent?.trim()
+      if (!token) throw new Error('the MCP settings show no token to hide')
+      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      while (texts.nextNode()) {
+        const { currentNode } = texts
+        currentNode.textContent = currentNode.textContent?.replaceAll(token, '<token>') ?? ''
+      }
+    })
+    await expect(mainPage.getByTestId('mcp-token')).toContainText('<token>')
 
     await mainPage.evaluate(() => {
       const stdioCommand = document.querySelector('[data-testid="mcp-stdio-command"]')
