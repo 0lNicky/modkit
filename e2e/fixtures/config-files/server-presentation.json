@@ -61,13 +61,13 @@
           }
         },
         "4": {
-          "value": 50.01,
+          "value": 60.01,
           "params": {
             "address": 4,
             "registerType": "holding_registers",
             "dataType": "float",
             "comment": "Grid Frequency (Hz)",
-            "value": 50.01
+            "value": 60.01
           }
         },
         "6": {
