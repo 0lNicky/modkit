@@ -33,7 +33,7 @@ this file, this section wins.
 
 ### Releasing
 
-ModKit follows [Semantic Versioning](https://semver.org) from 1.0.0. Its version
+ModKit follows [Semantic Versioning](https://semver.org) from 0.1.0. Its version
 says nothing about upstream's.
 
 1. Merge `develop` into `main` through a PR.

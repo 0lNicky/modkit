@@ -36,7 +36,7 @@ Nothing here is contributed upstream until the owner says so.
   release.
 - A release is the commit `chore: release X.Y.Z` on `main` and the tag `vX.Y.Z`,
   which triggers `.github/workflows/release.yml`. ModKit's versions start at
-  1.0.0 and do not follow upstream's. The steps are in CONTRIBUTING.md under
+  0.1.0 and do not follow upstream's. The steps are in CONTRIBUTING.md under
   _Releasing_.
 - Syncing upstream: `git fetch --no-tags upstream`, then merge `upstream/main` into `main`.
   Do not press GitHub's "Sync fork" button: its "Discard commits" option drops

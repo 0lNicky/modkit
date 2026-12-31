@@ -61,9 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Modbux is now ModKit, and its versions start at 1.0.0.** ModKit keeps its
+- **Modbux is now ModKit, and its versions start at 0.1.0.** ModKit keeps its
   data in a folder of its own, so it starts without the setup Modbux saved. The
-  update notice in Modbux does not announce it, because 1.0.0 is lower than the
+  update notice in Modbux does not announce it, because 0.1.0 is lower than the
   version Modbux has: download ModKit from the releases page. The 2.3.0 entry
   below and the ones under it are Modbux's.
 - **A configuration Modbux 2.0.0 or later saved does not open in ModKit.**
