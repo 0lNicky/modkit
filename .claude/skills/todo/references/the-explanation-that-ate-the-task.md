@@ -20,6 +20,6 @@ The shape is the same at document scale. Ploxc's `precommit` skill records
 going 5398, 5523, 5699 and 5799 words over four review rounds, one correct step
 added per round, until the round was stopped rather than the steps refused.
 
-Modbux's `TODO.md` is untracked and small enough that the gauge is not worth
+ModKit's `TODO.md` is untracked and small enough that the gauge is not worth
 running. The rule it produced is the part that transfers: **an addition that
 explains belongs where records go, not on the task.**

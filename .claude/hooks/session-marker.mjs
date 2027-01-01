@@ -24,7 +24,7 @@ const WEEK = 7 * 24 * 60 * 60 * 1000
  */
 function markerPath(hook, sessionId) {
   const session = String(sessionId ?? 'unknown').replace(/[^A-Za-z0-9._-]/g, '_')
-  return join(tmpdir(), `modbux-${hook}-${session}`)
+  return join(tmpdir(), `modkit-${hook}-${session}`)
 }
 
 export function firstThisSession(hook, sessionId) {
@@ -41,7 +41,7 @@ export function firstThisSession(hook, sessionId) {
 
   // Only on the first firing — after that the marker is this session's own.
   try {
-    const prefix = `modbux-${hook}-`
+    const prefix = `modkit-${hook}-`
     for (const name of readdirSync(tmpdir())) {
       if (!name.startsWith(prefix)) continue
       const stale = join(tmpdir(), name)

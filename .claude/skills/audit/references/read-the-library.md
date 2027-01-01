@@ -20,10 +20,10 @@ with its CRC unchanged:
 grep -n "write" node_modules/modbus-serial/ports/telnetport.js
 ```
 
-Modbux uses `connectTelnet` for `ModbusRtuOverTcp` in `modbusClient.ts connect`.
+ModKit uses `connectTelnet` for `ModbusRtuOverTcp` in `modbusClient.ts connect`.
 
 The consequence reaches the tests. RTU over TCP cannot be validated against
-Modbux's own `ServerTCP`, because that server speaks MBAP: a correct
+ModKit's own `ServerTCP`, because that server speaks MBAP: a correct
 `connectTelnet` client times out against it, and that timeout is the right
 answer rather than a defect. A green happy-path e2e for that transport is not
 available without a real gateway.
