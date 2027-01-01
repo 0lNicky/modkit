@@ -1,126 +1,122 @@
-// The Chinese copy lives in index.html. This holds the English and what a script writes.
-const EN = {
-  pageTitle: 'ModKit: open source Modbus client, server simulator and MCP tool',
-  'nav.skip': 'Skip the animation',
-  'nav.features': 'Features',
-  'nav.showcase': 'Screenshots',
-  'nav.mcp': 'AI and MCP',
-  'nav.cta': 'Download',
-  'hero.title': 'Actually understand<br />every register',
+// The English copy lives in index.html. This holds the Chinese and what a script writes.
+const ZH = {
+  pageTitle: 'ModKit：開源 Modbus Client、Server 模擬與 AI MCP 工具',
+  'nav.skip': '跳過動畫',
+  'nav.doc': 'Modbus 點位表',
+  'nav.edition': '版次',
+  'nav.features': '功能',
+  'nav.mcp': 'AI 與 MCP',
+  'nav.showcase': '實機畫面',
+  'nav.cta': '下載',
+  'hero.title': '把點位表讀成對的數值',
   'hero.subtitle':
-    'ModKit is an open source Modbus desktop tool. Connect to a device, decode its values and simulate a server, all in one window.',
-  'hero.download': 'Download ModKit',
-  'hero.source': 'View the source',
-  'hero.meta': 'Windows, macOS, Linux. MIT licensed.',
-  'hero.cue': 'Scroll to follow one reply',
-  'frame.title': 'The device sent back 13 bytes',
-  'frame.text':
-    'The first 9 say which request this answers, who replied and how long it is. The value is only in the last 4.',
-  'decode.title': 'Wrong order, wrong value',
-  'decode.text': 'The same 4 bytes, four arrangements, four answers. Try them.',
-  'decode.aria': 'Byte order',
-  'land.title': 'In ModKit, it is just a row',
+    'ModKit 是開源的 Modbus 桌面工具。連上設備、解出數值、模擬伺服器，都在同一個視窗完成。',
+  'hero.download': '下載 ModKit',
+  'hero.source': '檢視原始碼',
+  'hero.meta': 'Windows、macOS、Linux。MIT 授權。',
+  'col.addr': '位址',
+  'col.name': '名稱',
+  'col.type': '型別',
+  'col.len': '長度',
+  'col.scale': '倍率',
+  'col.unit': '單位',
+  'col.remark': '備註',
+  'hero.pen': '這四筆都<br />沒寫順序！',
+  'try.title': '廠商沒寫位元組順序，只好四種都試',
+  'try.row': '位址 0004，Grid Frequency，FLOAT，Hz',
+  'try.DCBA': '頻率不可能這麼低',
+  'try.BADC': '太誇張',
+  'try.CDAB': '等於沒電',
+  'try.ABCD': '60 Hz，就是它',
+  'land.title': '查清楚的順序，記在讀取群組裡',
   'land.text':
-    'Type, value, scale, hex, bits and comment at a glance. Every read group can have its own byte order.',
-  'fault.title': 'Break it on your desk first',
+    '每個讀取群組各有自己的位元組順序。下次打開專案，位址 4 直接就是 60.01，型別、縮放、HEX、位元和註解都在同一列。',
+  'fault.title': '讓模擬 Server 故意出錯',
   'fault.text':
-    'Devices in the field refuse, go silent and run slow. Add a fault rule to a simulated server and see how your software reacts before it ships.',
-  'fault.aria': 'How the server answers',
-  'fault.ok': 'Normal reply',
-  'fault.exception': 'Exception 2',
-  'fault.timeout': 'No response',
-  'fault.delay': 'Delay',
+    '現場的設備會拒絕、會沉默、會慢。在 Server 視窗的 Fault rules 加一條規則，模擬 Server 就會照著出錯，上線前就能看到你的程式怎麼反應。點一列重播。',
+  'fault.rule': '規則',
+  'fault.ask': '請求',
+  'fault.wait': '等了多久',
+  'fault.reply': '回覆',
+  'fault.result': '結果',
+  'fault.pen': '就這樣不理你',
   'fault.note':
-    'Illustration. A rule can be limited to a unit ID, addresses or a direction, fire on every Nth request, or expire after a number of seconds.',
-  'scan.title': 'One scan shows who is on the bus',
+    '示意動畫。規則可以限定 Unit ID、位址與讀寫方向，也可以每 N 次觸發一次，或在幾秒後自動失效。',
+  'scan.title': '附表：站號 0 到 255',
   'scan.text':
-    'Some unit IDs return data, some refuse, and some are only the gateway answering. ModKit labels the four outcomes separately, so a gateway error never passes for a live device.',
-  'scan.ok': 'OK: returned data',
-  'scan.exception': 'EXCEPTION: the device refused',
-  'scan.gateway': 'GATEWAY: the gateway answered',
-  'scan.silent': 'NO REPLY: silence',
-  'scan.again': 'Scan again',
-  'split.title': 'No device? Test anyway',
+    '有些站號會回資料，有些會拒絕，有些只是閘道器代答。ModKit 把四種結果分開標示，不會把閘道器的錯誤當成設備在線。',
+  'scan.pen': '這一整塊<br />是閘道器在回',
+  'scan.ok': 'OK：回了資料',
+  'scan.exception': 'EXCEPTION：設備拒絕',
+  'scan.gateway': 'GATEWAY：閘道器代答',
+  'scan.silent': 'NO REPLY：沒有回覆',
+  'scan.again': '再掃一次',
+  'split.title': '設備還沒到貨的時候',
   'split.text':
-    'Split mode opens the client and the server as two windows talking over 127.0.0.1. Walk through the point table, writes and exceptions on your own computer first.',
-  'mcp.title': 'Paste a point table. Let the agent take it from there',
+    'Split 模式把 Client 和 Server 開成兩個視窗，經由 127.0.0.1 對接。點位表、寫入和例外處理，都能先在自己的電腦上走一遍。',
+  'split.pen': '位址 4，兩邊都是 60.01',
+  'mcp.title': '把這份表交給 AI',
   'mcp.text':
-    'ModKit has a built-in MCP server. An AI agent can read the spec, set up the client and a simulated server, then compare the two point by point.',
-  'mcp.guard':
-    'MCP is off by default and only you can switch it on. Writing to real devices has its own switch, also off by default.',
-  'agent.1': 'Create a simulated server',
-  'agent.2': 'Apply the table to the server',
-  'agent.3': 'Apply the same table to the client',
-  'agent.4': 'Connect to the simulated server',
-  'agent.7': 'Point the client at 127.0.0.1',
-  'agent.5': 'Read every point back',
-  'agent.6': 'Compare point by point',
-  'mcp.promptTitle': 'Let an AI agent install it',
-  'mcp.promptText': 'Paste this into Claude Code, Codex or any agent that can run shell commands.',
-  'mcp.copy': 'Copy prompt',
-  'gallery.title': 'Screenshots',
-  'gallery.text': 'These are all captured from ModKit. Click one to enlarge it.',
-  'gallery.bitmap': 'Bitmap: a light, color and comment for each of the 16 bits',
-  'gallery.log': 'Transaction log: raw hex frames, with CSV export',
-  'gallery.server': 'Server: fixed, random, ramp and clock values',
-  'gallery.scan': 'Unit ID scan: a result for each register type',
-  'gallery.mcp': 'MCP settings: enable, write guard and connection commands',
-  'spec.transport': 'Transports',
-  'spec.types': 'Data types',
-  'spec.typesValue': 'int / uint 16, 32, 64, float, double, UTF-8, UNIX, IEC 60870-5 time, bitmap',
-  'spec.servers': 'Simulated servers',
-  'spec.serversValue': 'Up to 10 on TCP, or one on RTU. Unit ID 0–255',
-  'spec.faults': 'Fault rules',
-  'spec.faultsValue': 'Up to 32 per server',
-  'spec.log': 'Transaction log',
-  'spec.logValue': 'Keeps the latest 1,000',
-  'spec.undo': 'Undo',
-  'spec.undoValue': '100 steps, and setups save as a JSON project file',
-  'dl.title': 'Now read your own device',
-  'docs.manual': 'User manual',
-  'docs.mcp': 'MCP docs',
-  'docs.changelog': 'Changelog',
-  'footer.forkPrefix': 'Fork of',
-  'lightbox.close': 'Close',
-  'alt.groups': 'The ModKit client, with Grid Frequency at address 4 reading 60.01',
-  'alt.splitClient': 'The client window in split mode, connected and showing values',
-  'alt.splitServer': 'The server window in split mode, serving simulated values'
+    'ModKit 內建 MCP 伺服器。AI Agent 可以讀懂規格書、建好 Client 和模擬 Server，再逐點比對兩邊的數值。',
+  'mcp.guard': 'MCP 預設關閉，只有你能打開。寫入實體設備另有一個開關，也是預設關閉。',
+  'agent.1': '建立模擬伺服器',
+  'agent.2': '把點位表套到 Server',
+  'agent.7': '把 Client 指向 127.0.0.1',
+  'agent.3': '同一份套到 Client',
+  'agent.4': '連上模擬伺服器',
+  'agent.5': '讀回每個點位',
+  'agent.6': '逐點比對',
+  'mcp.promptTitle': '讓 AI Agent 替你安裝',
+  'mcp.promptText': '貼給 Claude Code、Codex 或其他能執行終端機指令的 AI Agent。',
+  'mcp.copy': '複製提示詞',
+  'gallery.title': '實機畫面',
+  'gallery.text': '以下都是 ModKit 的實際截圖。點一下放大。',
+  'gallery.bitmap': 'Bitmap：16 個位元各自的燈號、顏色與註解',
+  'gallery.log': '通訊紀錄：原始 Hex 封包，可匯出 CSV',
+  'gallery.server': 'Server：固定值、隨機值、斜坡與系統時間',
+  'gallery.scan': 'Unit ID 掃描：每種暫存器類型各自的結果',
+  'gallery.mcp': 'MCP 設定：啟用、寫入保護與連線指令',
+  'spec.title': '規格',
+  'spec.transport': '傳輸',
+  'spec.types': '資料型別',
+  'spec.typesValue': 'int / uint 16、32、64，float，double，UTF-8，UNIX，IEC 60870-5 時間，Bitmap',
+  'spec.servers': '模擬伺服器',
+  'spec.serversValue': '最多 10 台 TCP，或一台 RTU。Unit ID 0–255',
+  'spec.faults': '故障規則',
+  'spec.faultsValue': '每台最多 32 條',
+  'spec.log': '通訊紀錄',
+  'spec.logValue': '保留最近 1,000 筆',
+  'spec.undo': '復原',
+  'spec.undoValue': '100 步，設定可存成 JSON 專案檔',
+  'dl.mac': '第一次開啟前，先在終端機執行：',
+  'dl.windows': '出現 SmartScreen 時，按「其他資訊」，再按「仍要執行」。',
+  'dl.sheet': '改完的那份',
+  'dl.title': '換你讀自己的設備',
+  'docs.manual': '使用手冊',
+  'docs.mcp': 'MCP 說明文件',
+  'docs.changelog': '更新紀錄',
+  'footer.forkPrefix': 'Fork 自',
+  'alt.groups': 'ModKit 的 Client 畫面，位址 4 的 Grid Frequency 顯示 60.01',
+  'alt.splitServer': 'Split 模式的 Server 視窗，正在提供模擬數值',
+  'alt.splitClient': 'Split 模式的 Client 視窗，已連線並讀到數值',
+  'try.aria': '位元組順序',
+  'lightbox.close': '關閉'
 }
 
 const SCRIPTED = {
-  'zh-Hant': {
-    fields: ['交易編號', '協定', '長度', '站號', '功能碼', '位元組數', '數值'],
-    sane: '60.01 Hz，正常的市電頻率。這台設備用的是 big-endian。',
-    insane: '市電頻率不可能是這個數字。換一種順序。',
-    copied: '已複製',
-    copyFailed: '無法複製，請手動選取',
-    waiting: '等待中'
-  },
-  en: {
-    fields: ['Transaction', 'Protocol', 'Length', 'Unit', 'Function', 'Count', 'Value'],
-    sane: '60.01 Hz, a normal grid frequency. This device is big-endian.',
-    insane: 'No power grid runs at this frequency. Try another order.',
-    copied: 'Copied',
-    copyFailed: 'Copy failed, select the text instead',
-    waiting: 'Waiting'
-  }
+  'zh-Hant': { copied: '已複製', copyFailed: '無法複製，請手動選取' },
+  en: { copied: 'Copied', copyFailed: 'Copy failed, select the text instead' }
 }
 
 const $ = (selector, root = document) => root.querySelector(selector)
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
-const MOTION = document.documentElement.classList.contains('motion')
-const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x))
-const mix = (a, b, k) => a + (b - a) * k
-const smooth = (k) => k * k * (3 - 2 * k)
-/** How far t is through the stretch from a to b, eased */
-const through = (t, a, b) => smooth(clamp((t - a) / (b - a)))
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const still = matchMedia('(prefers-reduced-motion: reduce)')
 
-let lang = 'zh-Hant'
-const scripted = () => SCRIPTED[lang]
+let lang = 'en'
 
 // ─── Language ───────────────────────────────────────────────────────────────
 
-const languageListeners = []
 const I18N_TARGETS = [
   ['data-i18n', (el) => el.innerHTML, (el, text) => (el.innerHTML = text)],
   ['data-i18n-alt', (el) => el.alt, (el, text) => (el.alt = text)],
@@ -131,728 +127,195 @@ const I18N_TARGETS = [
   ]
 ]
 const translatable = I18N_TARGETS.flatMap(([attribute, read, write]) =>
-  $$(`[${attribute}]`).map((el) => ({ el, key: el.getAttribute(attribute), zh: read(el), write }))
+  $$(`[${attribute}]`).map((el) => ({ el, key: el.getAttribute(attribute), en: read(el), write }))
 )
-const zhTitle = document.title
+const enTitle = document.title
 
 function applyLanguage(next) {
   lang = next
   document.documentElement.lang = next
-  document.title = next === 'en' ? EN.pageTitle : zhTitle
-  for (const { el, key, zh, write } of translatable) write(el, next === 'en' ? EN[key] : zh)
+  document.title = next === 'en' ? enTitle : ZH.pageTitle
+  for (const { el, key, en, write } of translatable) write(el, next === 'en' ? en : ZH[key])
   for (const button of $$('.lang-btn'))
     button.setAttribute('aria-pressed', String(button.dataset.lang === next))
-  for (const listener of languageListeners) listener()
+  document.documentElement.classList.remove('translating')
 }
 
-function initialLanguage() {
-  const asked = new URLSearchParams(location.search).get('lang')
-  if (asked) return asked.startsWith('en') ? 'en' : 'zh-Hant'
-  try {
-    const saved = localStorage.getItem('modkit-site-lang')
-    if (saved in SCRIPTED) return saved
-  } catch {
-    // Storage can be blocked; the browser language decides.
-  }
-  return navigator.language.startsWith('zh') ? 'zh-Hant' : 'en'
-}
+// ─── Four byte orders for one value ─────────────────────────────────────────
 
-// ─── The frame: a valid FC03 reply holding 60.01 at address 4 ────────────────
-
-const FRAME = [0x00, 0x01, 0x00, 0x00, 0x00, 0x07, 0x00, 0x03, 0x04, 0x42, 0x70, 0x0a, 0x3d]
-const FIELD_SPANS = [
-  [0, 2],
-  [2, 2],
-  [4, 2],
-  [6, 1],
-  [7, 1],
-  [8, 1],
-  [9, 4]
+/** What the device sent for address 4, in the order it arrived */
+const WIRE = [0x42, 0x70, 0x0a, 0x3d]
+/** Which wire byte lands in each slot, in the order the orders are tried */
+const TRIALS = [
+  [3, 2, 1, 0],
+  [1, 0, 3, 2],
+  [2, 3, 0, 1],
+  [0, 1, 2, 3]
 ]
-const PAYLOAD_START = 9
-/** Which wire byte lands in each slot */
-const ORDERS = { ABCD: [0, 1, 2, 3], CDAB: [2, 3, 0, 1], BADC: [1, 0, 3, 2], DCBA: [3, 2, 1, 0] }
-
-const hex = (byte) => byte.toString(16).toUpperCase().padStart(2, '0')
+const SOLVED = TRIALS.length - 1
 
 function decode(order) {
   const view = new DataView(new ArrayBuffer(4))
-  ORDERS[order].forEach((from, slot) => view.setUint8(slot, FRAME[PAYLOAD_START + from]))
+  order.forEach((wire, slot) => view.setUint8(slot, WIRE[wire]))
   const value = view.getFloat32(0)
   if (value < 1e-3 || value >= 1e6) return value.toExponential(2).replace('+', '')
-  return value > 1000 ? String(Math.round(value)) : String(Number(value.toPrecision(4)))
+  return String(Number(value.toPrecision(4)))
 }
 
-const bytesEl = $('.bytes')
-const valueEl = $('.value')
-const verdictEl = $('.verdict')
-const byteEls = FRAME.map((byte, index) => {
-  const el = document.createElement('span')
-  el.className = 'byte'
-  el.append(hex(byte))
-  if (index < PAYLOAD_START) {
-    el.dataset.header = ''
-  } else {
-    el.dataset.register = String((index - PAYLOAD_START) >> 1)
-    const bits = document.createElement('span')
-    bits.className = 'bits'
-    for (let bit = 7; bit >= 0; bit--) {
-      const dot = document.createElement('i')
-      if ((byte >> bit) & 1) dot.className = 'on'
-      bits.append(dot)
-    }
-    el.append(bits)
-  }
-  bytesEl.append(el)
-  return el
-})
-const fieldEls = FIELD_SPANS.map(([start]) => {
-  const el = document.createElement('span')
-  el.className = 'field'
-  if (start === PAYLOAD_START) el.dataset.payload = ''
-  bytesEl.append(el)
-  return el
-})
+const trial = $('.trial')
+const bench = $('.bench')
+const byteEls = $$('.byte')
+const orderButtons = $$('.order')
+/** Styles.css unpins the bench under the same condition */
+const unpinned = matchMedia('(prefers-reduced-motion: reduce), (max-height: 520px)')
+let tried = SOLVED
 
-let order = 'CDAB'
-const slotOf = (wire) => ORDERS[order].indexOf(wire)
-
-const ROLL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
-let valueText = ''
-
-/** One reel per character: the old one rolls out, some hex goes by, the new one stops */
-function reel(from, to, index) {
-  const cell = document.createElement('span')
-  cell.className = 'reel-cell'
-  const strip = document.createElement('span')
-  strip.className = 'reel-strip'
-  const passing = Array.from({ length: 3 + index }, () =>
-    Math.floor(Math.random() * 16)
-      .toString(16)
-      .toUpperCase()
-  )
-  for (const character of [to, ...passing, from]) {
-    const face = document.createElement('span')
-    face.textContent = character
-    strip.append(face)
-  }
-  cell.append(strip)
-  const timing = { duration: 1200 + index * 110, easing: ROLL_EASE, fill: 'both' }
-  strip.animate(
-    [
-      { transform: `translateY(-${passing.length + 1}em)`, filter: 'blur(0)' },
-      { filter: 'blur(0.03em)', offset: 0.2 },
-      { transform: 'translateY(0)', filter: 'blur(0)' }
-    ],
-    timing
-  )
-  if (!from || !to)
-    cell.animate([{ width: from ? '1ch' : '0ch' }, { width: to ? '1ch' : '0ch' }], timing)
-  return cell
-}
-
-function showValue(next) {
-  const before = valueText
-  if (next === before) return
-  valueText = next
-  if (!MOTION || !before) {
-    valueEl.textContent = next
-    return
-  }
-  const spoken = document.createElement('span')
-  spoken.className = 'sr-only'
-  spoken.textContent = next
-  const reels = document.createElement('span')
-  reels.className = 'reels'
-  reels.setAttribute('aria-hidden', 'true')
-  for (let index = 0; index < Math.max(before.length, next.length); index++)
-    reels.append(reel(before[index] ?? '', next[index] ?? '', index))
-  valueEl.replaceChildren(spoken, reels)
-}
-
-let verdictRun = 0
-async function showVerdict(text, animated) {
-  const run = ++verdictRun
-  for (const animation of verdictEl.getAnimations()) animation.cancel()
-  if (!animated) {
-    verdictEl.textContent = text
-    return
-  }
-  const gone = { opacity: 0, filter: 'blur(6px)' }
-  const there = { opacity: 1, filter: 'blur(0)' }
-  verdictEl.animate([there, gone], { duration: 260, fill: 'forwards' })
-  await new Promise((resolve) => setTimeout(resolve, 800))
-  if (run !== verdictRun) return
-  for (const animation of verdictEl.getAnimations()) animation.cancel()
-  verdictEl.textContent = text
-  verdictEl.animate(
-    [
-      { ...gone, transform: 'translateY(10px)' },
-      { ...there, transform: 'none' }
-    ],
-    { duration: 600, easing: ROLL_EASE }
-  )
-}
-
-function setOrder(next) {
-  const changed = next !== order
-  order = next
-  showValue(decode(next))
-  valueEl.dataset.sane = String(next === 'ABCD')
-  showVerdict(next === 'ABCD' ? scripted().sane : scripted().insane, MOTION && changed)
-  for (const button of $$('[data-order]'))
-    button.setAttribute('aria-pressed', String(button.dataset.order === next))
-  for (let wire = 0; wire < 4; wire++)
-    byteEls[PAYLOAD_START + wire].style.order = String(slotOf(wire))
-  wakeStage()
-}
-for (const button of $$('[data-order]'))
-  button.addEventListener('click', () => setOrder(button.dataset.order))
-
-languageListeners.push(() => {
-  fieldEls.forEach((el, index) => (el.textContent = scripted().fields[index]))
-  setOrder(order)
-})
-
-// ─── The stage: everything is a function of how far the journey has scrolled ─
-
-/** When each scene starts, in beats */
-const BEAT = {
-  assemble: 0.25,
-  framed: 1.15,
-  split: 2.0,
-  decode: 2.7,
-  land: 5.0,
-  done: 6.7,
-  end: 7.3
-}
-/** Screen heights scrolled per beat. .journey is end * PACE + 1 screens tall. */
-const PACE = 1.4
-/** Beats per second at most going down, so a hard flick still plays the scenes in between */
-const TOP_SPEED = 0.9
-/** The Value cell of address 4 inside the screenshot, as fractions of it */
-const CELL = { x: 0.391, y: 0.4062, font: 0.0079 }
-const SHOT_RATIO = 1834 / 2960
-
-const journey = $('.journey')
-const stage = $('.stage')
-const shot = $('.shot')
-const noise = $('.noise')
-const decoder = $('.decoder')
-const copies = {
-  hero: $('.hero-copy'),
-  cue: $('.scroll-cue'),
-  frame: $('.beat-frame'),
-  decode: $('.beat-decode'),
-  land: $('.beat-land')
-}
-
-let width = 0
-let height = 0
-let time = -1
-let stageFrame = 0
-let lastTick = 0
-let stageVisible = true
-let landed = false
-let valueSize = { height: 0, font: 1 }
-let valueLength = 8
-/** Where the copy of each scene ends, which is where the rest of the scene can start */
-const textEnd = { frame: 0, decode: 0, land: 0 }
-const slots = [0, 1, 2, 3].map((wire) => slotOf(wire))
-/** Where each byte waits inside the noise, as fractions of the stage */
-const SCATTER = [
-  [0.62, 0.2],
-  [0.9, 0.34],
-  [0.71, 0.82],
-  [0.95, 0.68],
-  [0.56, 0.9],
-  [0.83, 0.12],
-  [0.66, 0.44],
-  [0.93, 0.88],
-  [0.78, 0.27],
-  [0.74, 0.58],
-  [0.87, 0.5],
-  [0.81, 0.73],
-  [0.64, 0.66]
-]
-
-function show(el, opacity) {
-  el.style.opacity = opacity
-  el.style.visibility = opacity < 0.01 ? 'hidden' : 'visible'
-}
-
-let staged = document.documentElement.classList.contains('staged')
-let checkedWidth = innerWidth
-
-/** Swaps the stage for the stacked page when it does not fit, and back */
-function chooseLayout() {
-  // On a phone the height also changes as the address bar hides, which is no reason to swap.
-  if (matchMedia('(pointer: coarse)').matches && innerWidth === checkedWidth) return
-  checkedWidth = innerWidth
-  if (window.stageFits() === staged) return
-  staged = !staged
-  document.documentElement.classList.toggle('staged', staged)
-  time = -1
-  if (staged) return
-  const drawn = [...Object.values(copies), decoder, verdictEl, valueEl, shot, ...fieldEls]
-  for (const el of drawn) el.removeAttribute('style')
-  byteEls.forEach((el, index) => {
-    el.removeAttribute('style')
-    if (index >= PAYLOAD_START) el.style.order = String(slotOf(index - PAYLOAD_START))
-  })
-}
-
-function measure() {
-  if (!staged) return
-  width = stage.clientWidth
-  height = stage.clientHeight
-  const font = parseFloat(getComputedStyle(valueEl).fontSize)
-  valueSize = { font, height: font }
-  for (const name of Object.keys(textEnd))
-    textEnd[name] = copies[name].offsetTop + copies[name].offsetHeight
-  const scale = Math.min(devicePixelRatio, 2)
-  noise.width = width * scale
-  noise.height = height * scale
-  buildNoise(scale)
-  wakeStage()
-}
-
-/** On a narrow screen the copy fills the middle, so the bytes wait above and below it. */
-function scatterPlace(index) {
-  const [x, y] = SCATTER[index]
-  if (width >= 760) return [x, y]
-  return [0.08 + ((x - 0.55) / 0.4) * 0.84, y < 0.55 ? 0.1 + y * 0.24 : 0.78 + (y - 0.55) * 0.3]
-}
-
-/** Byte positions once the frame has assembled. A narrow screen breaks it after the unit ID. */
-function framePlace(index) {
-  const narrow = width < 760
-  const pitch = narrow ? Math.min(52, (width - 32) / 7) : Math.min(96, (width - 64) / 13)
-  const row = narrow && index >= 7 ? 1 : 0
-  const count = narrow ? (row ? 6 : 7) : 13
-  const column = row ? index - 7 : index
-  return {
-    pitch,
-    x: width / 2 + (column - (count - 1) / 2) * pitch,
-    y: narrow
-      ? Math.max(height * 0.5 - 60, textEnd.frame + 44) + row * 120
-      : Math.max(height * 0.5, textEnd.frame + 50),
-    scale: pitch / 66
-  }
-}
-
-function drawStage(t) {
-  show(copies.hero, 1 - through(t, 0.1, 0.55))
-  copies.hero.style.transform = `translateY(${-90 * through(t, 0, 0.6)}px)`
-  show(copies.cue, 1 - through(t, 0, 0.2))
-  show(copies.frame, through(t, 0.95, 1.2) * (1 - through(t, 1.85, 2.1)))
-  show(copies.decode, through(t, 2.35, 2.65) * (1 - through(t, BEAT.land - 0.25, BEAT.land)))
-  const decoding = through(t, 2.55, 2.8) * (1 - through(t, BEAT.land - 0.5, BEAT.land - 0.25))
-  show(decoder, decoding)
-
-  // What lands is what the app shows. The last check runs once the buttons are gone.
-  const landing = t > BEAT.land - 0.7
-  const mustLand = (landing && !landed) || t > BEAT.land - 0.25
-  if (mustLand && order !== 'ABCD') setOrder('ABCD')
-  landed = landing
-
-  // Where the headline takes most of a small screen, the waiting bytes sit back behind it.
-  const waiting = width < 760 && copies.hero.offsetHeight > height * 0.62 ? 0.18 : 1
-  const bytesY = Math.max(height * 0.44, textEnd.decode + 36)
-  decoder.style.top = `${height * 0.58}px`
-  const valueHome = height * 0.76
-  verdictEl.style.top = `${height * 0.2 + valueSize.height * 0.62}px`
-
-  const dataPitch = Math.min(130, (width - 48) / 4.3, height * 0.15)
-  const gather = through(t, BEAT.split, BEAT.decode)
-  const dissolve = through(t, BEAT.land - 0.2, BEAT.land + 0.05)
-  byteEls.forEach((el, index) => {
-    const start = index * 0.018
-    const fly = through(t, BEAT.assemble + start, BEAT.framed - 0.25 + start)
-    const [scatterX, scatterY] = scatterPlace(index)
-    const framed = framePlace(index)
-    const drift = Math.sin(performance.now() / 1400 + index * 1.7) * 7 * (1 - fly)
-    let x = mix(scatterX * width, framed.x, fly)
-    let y = mix(scatterY * height + drift, framed.y, fly) - Math.sin(fly * Math.PI) * 70
-    let scale = mix(0.62, framed.scale, fly)
-    let opacity = mix(waiting, 1, fly)
-    if (index < PAYLOAD_START) {
-      const fall = through(t, BEAT.split + index * 0.03, BEAT.split + 0.35 + index * 0.03)
-      y += fall * height * 0.35
-      opacity *= 1 - fall
-      el.style.filter = fall > 0 && fall < 1 ? `blur(${fall * 8}px)` : ''
-    } else {
-      const slot = slots[index - PAYLOAD_START]
-      const travel = Math.abs(slot - Math.round(slot))
-      x = mix(x, width / 2 + (slot - 1.5) * dataPitch, gather)
-      y = mix(y, bytesY - travel * 60 * (index % 2 ? 1 : -1), gather)
-      scale = mix(scale, dataPitch / 74, gather)
-      y += dissolve * (valueHome - bytesY) * 0.6
-      opacity *= 1 - dissolve
-      el.style.setProperty('--bits', gather)
-    }
-    el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
-    el.style.opacity = opacity
-  })
-  const fieldOpacity = through(t, 1.0, 1.25) * (1 - through(t, 1.9, 2.1))
-  fieldEls.forEach((el, index) => {
-    const [start, length] = FIELD_SPANS[index]
-    const first = framePlace(start)
-    const inset = 5
-    el.style.fontSize = `${clamp(first.pitch * 0.235, 11, 13.6)}px`
-    el.style.width = `${first.pitch * length - inset * 2}px`
-    el.style.transform = `translate(${first.x - first.pitch / 2 + inset}px, ${first.y + 34}px)`
-    el.style.opacity = fieldOpacity
-  })
-
-  // The value flies into its cell, then the window it belongs to pulls back around it.
-  const narrow = width < 760
-  const shotWidth = Math.min(
-    width * (narrow ? 0.94 : 0.9),
-    (height * (height < 760 ? 0.57 : 0.62)) / SHOT_RATIO
-  )
-  const shotHeight = shotWidth * SHOT_RATIO
-  const endScale = narrow ? 1.9 : 1
-  const arrive = through(t, BEAT.land - 0.15, BEAT.land + 0.2)
-  const enter = through(t, BEAT.land + 0.12, BEAT.land + 0.5)
-  const pull = through(t, BEAT.land + 0.45, BEAT.done - 0.3)
-  const scale = mix(narrow ? 5 : 4.2, endScale, pull)
-  const restX = narrow ? width * 0.42 : width / 2 + (CELL.x - 0.5) * shotWidth
-  const restY = narrow
-    ? Math.max(height * 0.55, textEnd.land + 20 + CELL.y * shotHeight * endScale)
-    : height - 28 - shotHeight + CELL.y * shotHeight
-  const cellX = mix(width / 2, restX, pull)
-  const cellY = mix(height / 2, restY, pull)
-  shot.style.width = `${shotWidth}px`
-  shot.style.transform = `translate(${cellX - CELL.x * shotWidth * scale}px, ${
-    cellY - CELL.y * shotHeight * scale
-  }px) scale(${scale})`
-  show(shot, enter)
-  shot.style.setProperty('--mark', through(t, BEAT.land + 0.9, BEAT.land + 1.3))
-
-  const valueScale = mix(1, (CELL.font * shotWidth * scale) / valueSize.font, arrive)
-  const valueX = mix(width / 2, cellX, arrive)
-  const valueY = mix(valueHome, cellY, arrive)
-  const fit = Math.min(1, (width - 48) / (valueLength * valueSize.font * 0.6))
-  const drawn = valueScale * mix(fit, 1, arrive)
-  valueEl.style.transform = `translate(${valueX}px, ${valueY}px) scale(${drawn}) translate(-50%, -50%)`
-  show(valueEl, through(t, 2.6, 2.85) * (1 - through(t, BEAT.land + 0.7, BEAT.land + 1.1)))
-  show(copies.land, through(t, BEAT.land + 1.15, BEAT.land + 1.45))
-  drawNoise(1 - through(t, 0.35, 1.05))
-}
-
-function stageTick(now) {
-  stageFrame = 0
-  const elapsed = Math.min(0.05, (now - lastTick) / 1000)
-  lastTick = now
-  if (!stageVisible || !staged) return
-  const target = clamp(-journey.getBoundingClientRect().top / (height * PACE), 0, BEAT.end)
-  const step = (target - time) * (1 - Math.exp(-elapsed * 6))
-  time = time < 0 ? target : time + Math.min(step, TOP_SPEED * elapsed)
-  if (Math.abs(time - target) < 0.0008) time = target
-  let moving = time !== target
-  slots.forEach((slot, wire) => {
-    const goal = slotOf(wire)
-    const next = Math.abs(goal - slot) < 0.004 ? goal : mix(slot, goal, 1 - Math.exp(-elapsed * 4))
-    if (next !== goal) moving = true
-    slots[wire] = next
-  })
-  valueLength = mix(valueLength, valueText.length, 1 - Math.exp(-elapsed * 6))
-  drawStage(time)
-  if (moving || time < 1.1) wakeStage()
-}
-function wakeStage() {
-  if (staged && height && stageVisible && !stageFrame) stageFrame = requestAnimationFrame(stageTick)
-}
-
-// ─── Hex noise behind the hero ──────────────────────────────────────────────
-
-const GRID = { x: 46, y: 34 }
-let atlas = null
-let noiseCells = []
-let noiseScale = 1
-const pointer = { x: -999, y: -999 }
-
-function buildNoise(scale) {
-  noiseScale = scale
-  atlas = document.createElement('canvas')
-  atlas.width = GRID.x * 16 * scale
-  atlas.height = GRID.y * 16 * scale
-  const context = atlas.getContext('2d')
-  context.scale(scale, scale)
-  context.font = "500 17px 'JetBrains Mono', monospace"
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  context.fillStyle = '#8fd0b0'
-  for (let byte = 0; byte < 256; byte++)
-    context.fillText(hex(byte), ((byte % 16) + 0.5) * GRID.x, ((byte >> 4) + 0.5) * GRID.y)
-  const columns = Math.ceil(width / GRID.x)
-  const rows = Math.ceil(height / GRID.y)
-  noiseCells = Array.from({ length: columns * rows }, (_, index) => ({
-    column: index % columns,
-    row: Math.floor(index / columns),
-    byte: Math.floor(Math.random() * 256),
-    flash: 0
-  }))
-}
-
-function drawNoise(strength) {
-  const context = noise.getContext('2d')
-  context.setTransform(1, 0, 0, 1, 0, 0)
-  context.clearRect(0, 0, noise.width, noise.height)
-  if (strength <= 0.01) return
-  context.scale(noiseScale, noiseScale)
-  const now = performance.now() / 1000
-  for (let i = 0; i < noiseCells.length / 90; i++) {
-    const cell = noiseCells[Math.floor(Math.random() * noiseCells.length)]
-    cell.byte = Math.floor(Math.random() * 256)
-    cell.flash = 1
-  }
-  for (const cell of noiseCells) {
-    const x = cell.column * GRID.x
-    const y = cell.row * GRID.y
-    const across = x / width
-    const wave = Math.max(0, Math.sin(across * 7 + cell.row * 0.22 - now * 1.3)) ** 6
-    const near = Math.max(0, 1 - Math.hypot(x + 23 - pointer.x, y + 17 - pointer.y) / 170)
-    // The headline sits on the left, so the noise thins out there.
-    const room = width < 760 ? 0.28 : 0.22 + 0.78 * smooth(clamp((across - 0.35) / 0.35))
-    cell.flash *= 0.95
-    const alpha = (0.1 + wave * 0.3 + cell.flash * 0.35 + near * 0.6) * room * strength
-    if (alpha < 0.015) continue
-    context.globalAlpha = Math.min(alpha, 0.85)
-    context.drawImage(
-      atlas,
-      (cell.byte % 16) * GRID.x * noiseScale,
-      (cell.byte >> 4) * GRID.y * noiseScale,
-      GRID.x * noiseScale,
-      GRID.y * noiseScale,
-      x,
-      y + (1 - strength) * 60 * (cell.row % 2 ? 1 : -1),
-      GRID.x,
-      GRID.y
+function tryOrder(next) {
+  if (next === tried) return
+  byteEls.forEach((el, wire) => {
+    const before = TRIALS[tried].indexOf(wire)
+    const after = TRIALS[next].indexOf(wire)
+    el.style.setProperty('--slot', after)
+    if (still.matches || before === after) return
+    // Bytes that pass each other take the upper and the lower lane.
+    const lane = after > before ? -30 : 30
+    el.animate(
+      [
+        { transform: `translateX(${before * 100}%)` },
+        { transform: `translate(${(before + after) * 50}%, ${lane}%)` },
+        { transform: `translateX(${after * 100}%)` }
+      ],
+      { duration: 620, easing: 'cubic-bezier(0.3, 0, 0.15, 1)' }
     )
-  }
-  context.globalAlpha = 1
-}
-
-if (MOTION) {
-  addEventListener('scroll', wakeStage, { passive: true })
-  addEventListener('resize', () => {
-    chooseLayout()
-    if (stage.clientWidth !== width || stage.clientHeight !== height) measure()
   })
-  stage.addEventListener('pointermove', (event) => {
-    pointer.x = event.clientX
-    pointer.y = event.clientY
+  $('.value').textContent = decode(TRIALS[next])
+  bench.classList.toggle('solved', next === SOLVED)
+  orderButtons.forEach((button, index) => {
+    button.setAttribute('aria-pressed', String(index === next))
+    button.classList.toggle('tried', unpinned.matches || index <= next)
   })
-  stage.addEventListener('pointerleave', () => (pointer.x = pointer.y = -999))
-  new IntersectionObserver(([entry]) => {
-    stageVisible = entry.isIntersecting
-    if (!stageVisible) time = -1
-    wakeStage()
-  }).observe(journey)
-  measure()
-  document.fonts.ready.then(measure)
+  tried = next
 }
 
-/** Calls back with whether the element is on screen, each time that changes */
-const onVisible = (el, callback, threshold = 0.25) =>
-  new IntersectionObserver(([entry]) => callback(entry.isIntersecting), { threshold }).observe(el)
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const pinnedFrom = () =>
+  trial.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(bench).top)
+const pinnedFor = () => trial.offsetHeight - bench.offsetHeight
 
-// ─── Fault lab ──────────────────────────────────────────────────────────────
-
-const lane = $('.lane')
-const wire = $('.wire')
-const pulse = $('.pulse')
-const laneLog = $('.lane-log')
-const FAULTS = {
-  ok: { rule: 'normal', reply: '42 70 0A 3D', result: 'OK', ms: 0 },
-  exception: { rule: 'exception 2', reply: '83 02', result: 'Exception 2', ms: 0 },
-  timeout: { rule: 'no_response', reply: null, result: 'Timeout', ms: 2200 },
-  delay: { rule: 'delay 250 ms', reply: '42 70 0A 3D', result: 'OK, +250 ms', ms: 1300 }
+function followScroll() {
+  if (unpinned.matches) return
+  const progress = (scrollY - pinnedFrom()) / pinnedFor()
+  tryOrder(Math.max(0, Math.min(SOLVED, Math.floor(progress * TRIALS.length))))
 }
-let fault = 'ok'
-/** The demo walks through the faults by itself until a visitor picks one */
-let faultChosen = false
-let laneVisible = false
-let laneRun = 0
-let request = 0
-
-function showFault() {
-  lane.dataset.fault = fault
-  $('.node-rule').textContent = FAULTS[fault].rule
-  for (const button of $$('[data-fault]', $('.lab-toggle')))
-    button.setAttribute('aria-pressed', String(button.dataset.fault === fault))
-}
-
-function logResult() {
-  const row = document.createElement('li')
-  const number = document.createElement('span')
-  number.textContent = `#${String(++request).padStart(3, '0')}`
-  const what = document.createElement('span')
-  what.textContent = 'FC03 4 x2'
-  const result = document.createElement('b')
-  result.className = `tone-${fault}`
-  result.textContent = FAULTS[fault].result
-  row.append(number, what, result)
-  laneLog.prepend(row)
-  while (laneLog.children.length > 4) laneLog.lastChild.remove()
-}
-
-function send(text, isReply) {
-  pulse.textContent = text
-  pulse.toggleAttribute('data-reply', isReply)
-  const distance = wire.clientWidth - pulse.offsetWidth
-  const places = isReply ? [distance, 0] : [0, distance]
-  return pulse
-    .animate(
-      places.map((x) => ({ transform: `translateX(${x}px)`, opacity: 1 })),
-      { duration: 1200, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' }
-    )
-    .finished.catch(() => undefined)
-}
-
-async function runLane() {
-  const run = ++laneRun
-  const current = () => run === laneRun
-  const state = $('.node-state')
-  while (current() && laneVisible) {
-    const { reply, result, ms } = FAULTS[fault]
-    state.textContent = scripted().waiting
-    await send('03 0004 0002', false)
-    if (!current()) return
-    await wait(120 + ms)
-    if (!current()) return
-    if (reply) await send(reply, true)
-    if (!current()) return
-    state.textContent = result
-    logResult()
-    await wait(1300)
-    if (!current()) return
-    if (!faultChosen && request % 2 === 0) {
-      const kinds = Object.keys(FAULTS)
-      fault = kinds[(kinds.indexOf(fault) + 1) % kinds.length] ?? 'ok'
-      showFault()
-    }
-  }
-}
-
-function startLane() {
-  showFault()
-  if (MOTION && laneVisible) return void runLane()
-  if (MOTION) return
-  $('.node-state').textContent = FAULTS[fault].result
-  logResult()
-}
-for (const button of $$('[data-fault]', $('.lab-toggle')))
+// Where the bench is pinned, the scroll position decides the order, so a click scrolls there.
+orderButtons.forEach((button, index) =>
   button.addEventListener('click', () => {
-    fault = button.dataset.fault
-    faultChosen = true
-    for (const animation of pulse.getAnimations()) animation.cancel()
-    startLane()
+    if (unpinned.matches) return tryOrder(index)
+    const top = pinnedFrom() + pinnedFor() * ((index + 0.5) / TRIALS.length)
+    scrollTo({ top, behavior: 'smooth' })
   })
-onVisible(lane, (visible) => {
-  laneVisible = visible
-  if (visible && MOTION) runLane()
-  else laneRun++
+)
+addEventListener('scroll', followScroll, { passive: true })
+addEventListener('resize', followScroll)
+unpinned.addEventListener('change', () => {
+  if (!unpinned.matches) return followScroll()
+  tryOrder(SOLVED)
+  for (const button of orderButtons) button.classList.add('tried')
 })
+followScroll()
+
+// ─── Pen strokes, drawn the first time they are seen ────────────────────────
+
+/** Runs once, when that much of the element is on screen */
+function onceSeen(el, run, threshold = 0.35) {
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      run()
+    },
+    { threshold }
+  )
+  observer.observe(el)
+}
+$$('.steps li').forEach((step, index) => step.style.setProperty('--turn', index))
+for (const el of $$('[data-draw]:not([data-draw="later"])'))
+  onceSeen(el, () => el.classList.add('drawn'))
+
+// ─── Fault rules ────────────────────────────────────────────────────────────
+
+/** How long each rule keeps the client waiting in the demo, in ms. Not to scale. */
+const WAITS = { ok: 120, exception: 120, delay: 1100, timeout: 2600 }
+
+function playFault(row) {
+  if (still.matches) return
+  const held = WAITS[row.dataset.fault]
+  const asked = 350
+  const appear = (el, delay) =>
+    el.animate([{ clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% -5% -20% 0)' }], {
+      duration: 300,
+      delay,
+      fill: 'backwards'
+    })
+  for (const el of $$('.ask span, .waited i, .answer span, .outcome span', row))
+    for (const animation of el.getAnimations()) animation.cancel()
+  appear($('.ask span', row), 0)
+  $('.waited i', row).animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], {
+    duration: held,
+    delay: asked,
+    fill: 'backwards'
+  })
+  appear($('.answer span', row), asked + held)
+  appear($('.outcome span', row), asked + held + 150)
+}
+const faultRows = $$('[data-fault]')
+for (const row of faultRows) row.addEventListener('click', () => playFault(row))
+onceSeen($('.faults'), () => faultRows.forEach(playFault))
 
 // ─── Unit ID scan ───────────────────────────────────────────────────────────
 
-const unitGrid = $('.unit-grid')
-const readout = $('.scan-readout')
 const KIND_LABEL = { ok: 'OK', exception: 'EXCEPTION', gateway: 'GATEWAY', silent: 'NO REPLY' }
-/** An invented bus: a few devices, a gateway answering for a block, silence elsewhere */
-const kindOf = (id) => {
-  if ((id >= 1 && id <= 12) || [20, 21, 22, 40, 41, 100, 101, 102, 103, 200, 247].includes(id))
-    return 'ok'
-  if ([13, 23, 42, 104, 201].includes(id)) return 'exception'
-  if (id >= 128 && id < 176) return 'gateway'
-  return 'silent'
-}
-const units = Array.from({ length: 256 }, (_, id) => {
-  const cell = document.createElement('i')
-  cell.addEventListener('pointerenter', () => {
-    if (cell.dataset.kind) readout.textContent = `Unit ID ${id}: ${KIND_LABEL[cell.dataset.kind]}`
-  })
-  unitGrid.append(cell)
-  return cell
-})
+const scanFigure = $('.scan-figure')
+const readout = $('.scan-readout')
+const units = $$('.unit-grid i')
+const kinds = units.map((cell) => cell.dataset.kind)
+const describeUnit = (id) => `Unit ID ${id}: ${KIND_LABEL[kinds[id]]}`
 let scanFrame = 0
 
-function finishScan() {
-  units.forEach((cell, id) => (cell.dataset.kind = kindOf(id)))
-  readout.textContent = 'Unit ID 0–255'
-}
 function scan() {
   cancelAnimationFrame(scanFrame)
-  if (!MOTION) return finishScan()
-  for (const cell of units) {
-    delete cell.dataset.kind
-    cell.classList.remove('head')
-  }
+  if (still.matches) return scanFigure.classList.add('drawn')
+  scanFigure.classList.remove('drawn')
+  for (const cell of units) delete cell.dataset.kind
   const began = performance.now()
   let next = 0
   const tick = (now) => {
-    const until = Math.min(256, Math.floor((now - began) / 20))
-    for (; next < until; next++) {
-      units[next - 1]?.classList.remove('head')
-      units[next].classList.add('head')
-      units[next].dataset.kind = kindOf(next)
-    }
-    if (next > 0) readout.textContent = `Unit ID ${next - 1}: ${KIND_LABEL[kindOf(next - 1)]}`
-    if (next < 256) {
-      scanFrame = requestAnimationFrame(tick)
-      return
-    }
-    units[255].classList.remove('head')
+    const until = Math.min(units.length, Math.floor((now - began) / 11))
+    for (; next < until; next++) units[next].dataset.kind = kinds[next]
+    if (next > 0) readout.textContent = describeUnit(next - 1)
+    if (next < units.length) return void (scanFrame = requestAnimationFrame(tick))
     readout.textContent = 'Unit ID 0–255'
+    scanFigure.classList.add('drawn')
   }
   scanFrame = requestAnimationFrame(tick)
 }
-$('#scan-again').addEventListener('click', scan)
-let scanned = false
-onVisible(unitGrid, (visible) => {
-  if (!visible || scanned) return
-  scanned = true
-  scan()
-})
-
-// ─── Split windows swing together as they come up the screen ────────────────
-
-const duo = $('.duo-stage')
-if (MOTION) {
-  const join = () => {
-    const box = duo.getBoundingClientRect()
-    if (box.bottom < 0 || box.top > innerHeight) return
-    const progress = clamp((innerHeight - box.top) / (innerHeight * 0.75))
-    duo.style.setProperty('--join', String(1 - (1 - progress) ** 3))
-  }
-  addEventListener('scroll', join, { passive: true })
-  addEventListener('resize', join)
-  join()
-}
-
-// ─── Agent steps ────────────────────────────────────────────────────────────
-
-const agentSteps = $('.agent-steps')
-let agentPlayed = false
-onVisible(
-  agentSteps,
-  async (visible) => {
-    if (!visible || agentPlayed || !MOTION) return
-    agentPlayed = true
-    const steps = $$('li', agentSteps)
-    agentSteps.classList.add('playing')
-    for (const step of steps) {
-      step.classList.add('active')
-      await wait(950)
-      step.classList.replace('active', 'done')
-    }
-  },
-  0.5
+units.forEach((cell, id) =>
+  cell.addEventListener('pointerenter', () => {
+    if (cell.dataset.kind) readout.textContent = describeUnit(id)
+  })
 )
+$('#scan-again').addEventListener('click', scan)
+onceSeen($('.unit-grid'), scan)
+
+// ─── Screenshots ────────────────────────────────────────────────────────────
+
+const plateButtons = $$('[data-plate]')
+for (const button of plateButtons)
+  button.addEventListener('click', () => {
+    for (const other of plateButtons) {
+      other.setAttribute('aria-pressed', String(other === button))
+      $(`#plate-${other.dataset.plate}`).classList.toggle('current', other === button)
+    }
+  })
 
 // ─── Copy, lightbox, platform ───────────────────────────────────────────────
 
@@ -862,14 +325,14 @@ copyButton.addEventListener('click', async () => {
   const run = ++copyRun
   try {
     await navigator.clipboard.writeText($('#mcp-prompt-code').textContent)
-    copyButton.textContent = scripted().copied
+    copyButton.textContent = SCRIPTED[lang].copied
   } catch {
-    copyButton.textContent = scripted().copyFailed
+    copyButton.textContent = SCRIPTED[lang].copyFailed
   }
   await wait(2000)
   if (run !== copyRun) return
-  const { zh } = translatable.find(({ el }) => el === copyButton)
-  copyButton.textContent = lang === 'en' ? EN['mcp.copy'] : zh
+  const { en } = translatable.find(({ el }) => el === copyButton)
+  copyButton.textContent = lang === 'en' ? en : ZH['mcp.copy']
 })
 
 const lightbox = $('#lightbox')
@@ -893,19 +356,52 @@ const os = [
 ].find(([, pattern]) => pattern.test(agentName))
 if (os && !isPhone) $(`[data-os="${os[0]}"]`).classList.add('yours')
 
-/** The page carries a version of its own, which stays when GitHub does not answer */
-async function showLatestVersion() {
+/**
+ * The file the download buttons start. Only Chromium tells an Intel Mac apart, so any other
+ * browser on a Mac gets Apple Silicon. Linux has two package formats and gets to choose.
+ */
+async function ownFile() {
+  if (!os || isPhone) return null
+  if (os[0] === 'windows') return '-x64-setup.exe'
+  if (os[0] !== 'mac') return null
+  const hints = await navigator.userAgentData
+    ?.getHighEntropyValues(['architecture'])
+    .catch(() => undefined)
+  return hints?.architecture === 'x86' ? '-x64.dmg' : '-arm64.dmg'
+}
+
+/** File names carry the version, so the links open the release page until GitHub answers */
+async function linkLatestRelease() {
   try {
     const response = await fetch('https://api.github.com/repos/0lNicky/modkit/releases/latest')
     if (!response.ok) return
-    const { tag_name: tag } = await response.json()
+    const { tag_name: tag, assets } = await response.json()
     // Tags such as v2.3.0-icp.3 belong to the numbering before ModKit.
-    if (/^v\d+\.\d+\.\d+$/.test(tag)) $('.brand-version').textContent = tag
+    if (!/^v\d+\.\d+\.\d+$/.test(tag)) return
+    $('.brand-version').textContent = tag
+    for (const link of $$('[data-file]')) {
+      const asset = assets.find(({ name }) => name.endsWith(link.dataset.file))
+      if (!asset) continue
+      link.href = asset.browser_download_url
+      link.dataset.name = asset.name
+    }
   } catch {
     // Offline or blocked.
   }
 }
-showLatestVersion()
+linkLatestRelease()
+
+// A download button also scrolls to the files, where the other choices are.
+let own = null
+ownFile().then((file) => (own = file && $(`[data-file="${file}"]`)))
+for (const button of $$('a[href="#download"]'))
+  button.addEventListener('click', (event) => {
+    if (!own?.dataset.name) return
+    // In Safari the jump to #download would cancel the download started by the same click.
+    event.preventDefault()
+    $('#download').scrollIntoView()
+    own.click()
+  })
 
 for (const button of $$('.lang-btn'))
   button.addEventListener('click', () => {
@@ -916,8 +412,5 @@ for (const button of $$('.lang-btn'))
       // Storage can be blocked; the choice then lasts for this visit.
     }
   })
-languageListeners.push(measure)
-applyLanguage(initialLanguage())
-showFault()
-if (!MOTION) startLane()
+applyLanguage(window.startLanguage())
 document.documentElement.dataset.ready = ''
